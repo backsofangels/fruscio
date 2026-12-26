@@ -42,8 +42,8 @@ fun HomeScreen(
     uiState: LibraryUiState,
     onOpenBook: (EbookEntity) -> Unit,
     onSyncClick: () -> Unit,
-    rootPath: String = "",
     onGrantPermission: () -> Unit = {},
+    onChooseFolder: () -> Unit = {},
     onOpenLibrary: (com.fruscio.reader.ui.components.books.StatusFilter) -> Unit = {}
 ) {
     // Only books that really have progress, the one read last first.
@@ -70,7 +70,7 @@ fun HomeScreen(
 
     val shelves: LazyListScope.() -> Unit = {
         if (!uiState.hasPermission || uiState.books.isEmpty()) {
-            item { LibraryEmptyState(uiState.hasPermission, rootPath, onGrantPermission) }
+            item { LibraryEmptyState(uiState.hasPermission, uiState.isScanning, onGrantPermission, onChooseFolder) }
         }
         if (uiState.hasPermission) {
             shelf(R.string.other_reading, reading.drop(1), true, onOpenBook) { onOpenLibrary(StatusFilter.READING) }
@@ -89,7 +89,7 @@ fun HomeScreen(
     }
 
     Column(Modifier.fillMaxSize().background(colors.bg)) {
-        if (!bare) TopActionBar(isScanning = uiState.isScanning, syncResult = uiState.syncResult, onSyncClick = onSyncClick)
+        if (uiState.hasPermission && !bare) TopActionBar(isScanning = uiState.isScanning, syncResult = uiState.syncResult, onSyncClick = onSyncClick)
         LazyColumn(Modifier.fillMaxSize()) {
             if (bare && hero == null) item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {

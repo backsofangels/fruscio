@@ -21,9 +21,11 @@ import androidx.compose.ui.text.style.TextAlign
 import com.fruscio.reader.R
 import com.fruscio.reader.ui.LocalAppColors
 
-/** Home and Library with nothing to show: without file access it asks for it, otherwise it says where the books are searched. */
+/** Home and Library with nothing to show: without file access it asks for it, otherwise for the folder of the books. */
 @Composable
-fun LibraryEmptyState(hasPermission: Boolean, rootPath: String, onGrantPermission: () -> Unit) {
+fun LibraryEmptyState(hasPermission: Boolean, isScanning: Boolean, onGrantPermission: () -> Unit, onChooseFolder: () -> Unit) {
+    // While a scan runs the books may still be coming: do not say there are none.
+    if (hasPermission && isScanning) return
     val colors = LocalAppColors.current
     val pad = dimensionResource(id = R.dimen.spacing_16)
     Column(Modifier.fillMaxWidth().padding(pad), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(dimensionResource(id = R.dimen.spacing_sm))) {
@@ -33,24 +35,23 @@ fun LibraryEmptyState(hasPermission: Boolean, rootPath: String, onGrantPermissio
             color = colors.onBg
         )
         Text(
-            text = if (hasPermission) stringResource(id = R.string.library_empty_body, rootPath) else stringResource(id = R.string.permission_needed_body),
+            text = if (hasPermission) stringResource(id = R.string.library_empty_body) else stringResource(id = R.string.permission_needed_body),
             style = MaterialTheme.typography.bodyLarge,
             color = colors.onBgMuted
         )
-        if (!hasPermission) {
-            Text(
-                text = stringResource(id = R.string.permission_grant),
-                style = MaterialTheme.typography.titleMedium,
-                color = colors.bg,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(dimensionResource(id = R.dimen.radius_button)))
-                    .background(colors.onBg)
-                    .clickable(role = Role.Button) { onGrantPermission() }
-                    .heightIn(min = dimensionResource(id = R.dimen.touch_target_min))
-                    .wrapContentHeight(Alignment.CenterVertically)
-            )
-        }
+        // One button: the next step.
+        Text(
+            text = stringResource(id = if (hasPermission) R.string.folder_choose else R.string.permission_grant),
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.bg,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(dimensionResource(id = R.dimen.radius_button)))
+                .background(colors.onBg)
+                .clickable(role = Role.Button) { if (hasPermission) onChooseFolder() else onGrantPermission() }
+                .heightIn(min = dimensionResource(id = R.dimen.touch_target_min))
+                .wrapContentHeight(Alignment.CenterVertically)
+        )
     }
 }

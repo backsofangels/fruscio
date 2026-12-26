@@ -158,7 +158,7 @@
     <string name="permission_needed_body">L\'application lit uniquement les fichiers EPUB et CBZ/CBR du dossier que vous choisissez.</string>
     <string name="permission_grant">Autoriser l\'accès</string>
     <string name="library_empty_title">Aucun livre dans la bibliothèque</string>
-    <string name="library_empty_body">Recherche des EPUB et CBZ/CBR dans : %1$s. Changez de dossier dans Paramètres › Gestion de la bibliothèque, puis touchez Synchroniser.</string>
+    <string name="library_empty_body">Aucun EPUB ni CBZ/CBR dans ce dossier. Choisissez le dossier où vous rangez vos livres ; les sous-dossiers ne sont pas inclus.</string>
     <string name="summary_appearance">Fond, police, interligne, marges</string>
     <string name="summary_library_value">Dossier : %1$s</string>
     <string name="summary_status_bar">Horloge, batterie, titre, pourcentage</string>
@@ -223,4 +223,9 @@
     <string name="update_available">Fruscio %1$s est disponible</string>
     <string name="update_notice_body">Touchez pour ouvrir la page de téléchargement.</string>
     <string name="update_channel">Mises à jour</string>
+    <string name="folder_choose">Choisir un dossier</string>
+    <plurals name="folder_row_books">
+        <item quantity="one">%d livre</item>
+        <item quantity="other">%d livres</item>
+    </plurals>
 </resources>

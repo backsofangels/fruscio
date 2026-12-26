@@ -159,7 +159,7 @@
     <string name="permission_needed_body">O app lê apenas os arquivos EPUB e CBZ/CBR da pasta que você escolher.</string>
     <string name="permission_grant">Permitir acesso</string>
     <string name="library_empty_title">Nenhum livro na biblioteca</string>
-    <string name="library_empty_body">Procurando EPUB e CBZ/CBR em: %1$s. Mude a pasta em Configurações › Gerenciamento da biblioteca e toque em Sincronizar.</string>
+    <string name="library_empty_body">Nenhum EPUB ou CBZ/CBR nesta pasta. Escolha a pasta onde você guarda seus livros; as subpastas não são incluídas.</string>
     <string name="summary_appearance">Fundo, fonte, espaçamento, margens</string>
     <string name="summary_library_value">Pasta: %1$s</string>
     <string name="summary_status_bar">Relógio, bateria, título, porcentagem</string>
@@ -224,4 +224,9 @@
     <string name="update_available">O Fruscio %1$s está disponível</string>
     <string name="update_notice_body">Toque para abrir a página de download.</string>
     <string name="update_channel">Atualizações</string>
+    <string name="folder_choose">Escolher pasta</string>
+    <plurals name="folder_row_books">
+        <item quantity="one">%d livro</item>
+        <item quantity="other">%d livros</item>
+    </plurals>
 </resources>

@@ -158,7 +158,7 @@
     <string name="permission_needed_body">Die App liest nur die EPUB- und CBZ/CBR-Dateien in dem Ordner, den du auswählst.</string>
     <string name="permission_grant">Zugriff erlauben</string>
     <string name="library_empty_title">Keine Bücher in der Bibliothek</string>
-    <string name="library_empty_body">Gesucht wird nach EPUB und CBZ/CBR in: %1$s. Ändere den Ordner unter Einstellungen › Bibliotheksverwaltung und tippe dann auf Synchronisieren.</string>
+    <string name="library_empty_body">Keine EPUB oder CBZ/CBR in diesem Ordner. Wähle den Ordner mit deinen Büchern; Unterordner werden nicht berücksichtigt.</string>
     <string name="summary_appearance">Hintergrund, Schrift, Zeilenabstand, Ränder</string>
     <string name="summary_library_value">Ordner: %1$s</string>
     <string name="summary_status_bar">Uhr, Akku, Titel, Prozent</string>
@@ -223,4 +223,9 @@
     <string name="update_available">Fruscio %1$s ist verfügbar</string>
     <string name="update_notice_body">Tippen, um die Download-Seite zu öffnen.</string>
     <string name="update_channel">Updates</string>
+    <string name="folder_choose">Ordner wählen</string>
+    <plurals name="folder_row_books">
+        <item quantity="one">%d Buch</item>
+        <item quantity="other">%d Bücher</item>
+    </plurals>
 </resources>

@@ -158,7 +158,7 @@
     <string name="permission_needed_body">L\'app legge solo i file EPUB e CBZ/CBR della cartella che scegli.</string>
     <string name="permission_grant">Consenti accesso</string>
     <string name="library_empty_title">Nessun libro in libreria</string>
-    <string name="library_empty_body">Cerco EPUB e CBZ/CBR in: %1$s. Cambia cartella da Impostazioni › Gestione libreria, poi premi Sincronizza.</string>
+    <string name="library_empty_body">Nessun EPUB o CBZ/CBR in questa cartella. Scegli la cartella dove tieni i libri; le sottocartelle non sono incluse.</string>
     <string name="summary_appearance">Sfondo, carattere, interlinea, margini</string>
     <string name="summary_library_value">Cartella: %1$s</string>
     <string name="summary_status_bar">Orologio, batteria, titolo, percentuale</string>
@@ -223,4 +223,9 @@
     <string name="update_available">È disponibile Fruscio %1$s</string>
     <string name="update_notice_body">Tocca per aprire la pagina di download.</string>
     <string name="update_channel">Aggiornamenti</string>
+    <string name="folder_choose">Scegli cartella</string>
+    <plurals name="folder_row_books">
+        <item quantity="one">%d libro</item>
+        <item quantity="other">%d libri</item>
+    </plurals>
 </resources>

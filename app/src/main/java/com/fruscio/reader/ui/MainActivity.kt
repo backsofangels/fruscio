@@ -77,7 +77,7 @@ class MainActivity: AppCompatActivity() {
     private val storagePermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
-        viewModel.onPermissionResult(isGranted)
+        onStorageChecked(isGranted)
     }
 
     // Below Android 11 the app only holds read access until a file has to be deleted.
@@ -133,7 +133,8 @@ class MainActivity: AppCompatActivity() {
         super.onCreate(savedInstanceState)
         hideSystemUI()
         // Before setContent: the first composition already knows the permission, so the library shows without a second pass.
-        checkAndRequestPermissions()
+        // Only a check: the request starts from the button, after the screen has said why.
+        onStorageChecked(hasStoragePermission())
 
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -185,7 +186,10 @@ class MainActivity: AppCompatActivity() {
                         withUndo(msg, change) { viewModel.restoreProgress(book) }
                     }
                     val authorMsg = stringResource(R.string.book_author_changed)
+                    // The folder picker opened from the empty library, over the current tab.
+                    var pickingFolder by remember { mutableStateOf(false) }
                     val selectTab = { tab: ScreenSelectionTab ->
+                        pickingFolder = false
                         snackbar.currentSnackbarData?.dismiss()
                         viewModel.selectScreenTab(tab)
                     }
@@ -201,13 +205,21 @@ class MainActivity: AppCompatActivity() {
                         bottomBar = { BottomBar(uiState.screenSelectionTab, selectTab) }
                     ) { padding ->
                         Box(modifier = Modifier.padding(padding)) {
-                            when (uiState.screenSelectionTab) {
+                            if (pickingFolder) {
+                                androidx.activity.compose.BackHandler { pickingFolder = false }
+                                com.fruscio.reader.ui.screens.settings.FolderPickerMenu(
+                                    title = stringResource(R.string.setting_library_folder),
+                                    startPath = libraryConfig.rootPath,
+                                    onBack = { pickingFolder = false },
+                                    onPick = { libraryConfig.rootPath = it; viewModel.scanBooks(); pickingFolder = false }
+                                )
+                            } else when (uiState.screenSelectionTab) {
                                 ScreenSelectionTab.Home -> HomeScreen(
                                     uiState,
                                     onOpenBook = { openBook(it) },
                                     onSyncClick = { viewModel.scanBooks() },
-                                    rootPath = libraryConfig.rootPath,
-                                    onGrantPermission = { checkAndRequestPermissions() },
+                                    onGrantPermission = { requestStoragePermission() },
+                                    onChooseFolder = { pickingFolder = true },
                                     onOpenLibrary = { libraryStatus = it; viewModel.selectScreenTab(ScreenSelectionTab.MyBooks) }
                                 )
                                 ScreenSelectionTab.MyBooks -> {
@@ -226,7 +238,7 @@ class MainActivity: AppCompatActivity() {
                                             onStatusChange = { libraryStatus = it }
                                         )
                                         if (!uiState.hasPermission || (uiState.books.isEmpty() && uiState.query.isBlank())) {
-                                            com.fruscio.reader.ui.components.common.LibraryEmptyState(uiState.hasPermission, libraryConfig.rootPath) { checkAndRequestPermissions() }
+                                            com.fruscio.reader.ui.components.common.LibraryEmptyState(uiState.hasPermission, uiState.isScanning, { requestStoragePermission() }, { pickingFolder = true })
                                         } else if (shown.isEmpty() && uiState.query.isBlank()) {
                                             androidx.compose.material3.Text(
                                                 stringResource(R.string.filter_empty),
@@ -255,36 +267,32 @@ class MainActivity: AppCompatActivity() {
         }
     }
 
-    private fun checkAndRequestPermissions() {
-        val isGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            // Android 11+ logic
-            Environment.isExternalStorageManager()
-        } else {
-            // Android 10 and below logic
-            checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) ==
-                    PackageManager.PERMISSION_GRANTED
-        }
+    private fun hasStoragePermission() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        Environment.isExternalStorageManager()
+    } else {
+        checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+    }
 
+    private fun onStorageChecked(isGranted: Boolean) {
         viewModel.onPermissionResult(isGranted)
         autoScan(isGranted)
+    }
 
-        if (!isGranted) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                // Send user to the system settings page for your app
-                try {
-                    val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
-                        data = "package:${packageName}".toUri()
-                    }
-                    // Use a new launcher for result (see step 2)
-                    manageStorageLauncher.launch(intent)
-                } catch (e: Exception) {
-                    val intent = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
-                    manageStorageLauncher.launch(intent)
+    private fun requestStoragePermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            // Send user to the system settings page for your app
+            try {
+                val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
+                    data = "package:${packageName}".toUri()
                 }
-            } else {
-                // Traditional popup
-                storagePermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
+                manageStorageLauncher.launch(intent)
+            } catch (e: Exception) {
+                val intent = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
+                manageStorageLauncher.launch(intent)
             }
+        } else {
+            // Traditional popup
+            storagePermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
         }
     }
 
@@ -292,13 +300,7 @@ class MainActivity: AppCompatActivity() {
         ActivityResultContracts.StartActivityForResult()
     ) { _ ->
         // When user returns from settings, re-run the check
-        val isGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            Environment.isExternalStorageManager()
-        } else {
-            checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
-        }
-        viewModel.onPermissionResult(isGranted)
-        autoScan(isGranted)
+        onStorageChecked(hasStoragePermission())
     }
 
     private fun autoScan(granted: Boolean) {
