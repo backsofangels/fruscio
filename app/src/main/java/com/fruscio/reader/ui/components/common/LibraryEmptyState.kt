@@ -23,7 +23,7 @@ import com.fruscio.reader.ui.LocalAppColors
 
 /** Home and Library with nothing to show: without file access it asks for it, otherwise for the folder of the books. */
 @Composable
-fun LibraryEmptyState(hasPermission: Boolean, isScanning: Boolean, onGrantPermission: () -> Unit, onChooseFolder: () -> Unit) {
+fun LibraryEmptyState(hasPermission: Boolean, isScanning: Boolean, onGrantPermission: () -> Unit, onChooseFolder: () -> Unit, onAddBook: () -> Unit) {
     // While a scan runs the books may still be coming: do not say there are none.
     if (hasPermission && isScanning) return
     val colors = LocalAppColors.current
@@ -50,6 +50,18 @@ fun LibraryEmptyState(hasPermission: Boolean, isScanning: Boolean, onGrantPermis
                 .clip(RoundedCornerShape(dimensionResource(id = R.dimen.radius_button)))
                 .background(colors.onBg)
                 .clickable(role = Role.Button) { if (hasPermission) onChooseFolder() else onGrantPermission() }
+                .heightIn(min = dimensionResource(id = R.dimen.touch_target_min))
+                .wrapContentHeight(Alignment.CenterVertically)
+        )
+        // The other way in: bring a file into the folder already chosen.
+        if (hasPermission) Text(
+            text = stringResource(id = R.string.add_book),
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.onBg,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button) { onAddBook() }
                 .heightIn(min = dimensionResource(id = R.dimen.touch_target_min))
                 .wrapContentHeight(Alignment.CenterVertically)
         )

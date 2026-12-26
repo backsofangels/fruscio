@@ -57,6 +57,8 @@ import com.fruscio.reader.ui.components.common.BottomBar
 import com.fruscio.reader.ui.screens.HomeScreen
 import androidx.core.net.toUri
 import com.fruscio.reader.library.FontCatalog
+import com.fruscio.reader.library.ImportResult
+import com.fruscio.reader.library.importBook
 import com.fruscio.reader.library.LibraryConfig
 import com.fruscio.reader.library.LibraryFilterTab
 import com.fruscio.reader.ui.AppColors
@@ -220,6 +222,7 @@ class MainActivity: AppCompatActivity() {
                                     onSyncClick = { viewModel.scanBooks() },
                                     onGrantPermission = { requestStoragePermission() },
                                     onChooseFolder = { pickingFolder = true },
+                                    onAddBook = { addBooks() },
                                     onOpenLibrary = { libraryStatus = it; viewModel.selectScreenTab(ScreenSelectionTab.MyBooks) }
                                 )
                                 ScreenSelectionTab.MyBooks -> {
@@ -235,10 +238,11 @@ class MainActivity: AppCompatActivity() {
                                             onSortClick = { viewModel.cycleSort() },
                                             onQueryChange = { viewModel.onQueryChange(it) },
                                             status = status,
-                                            onStatusChange = { libraryStatus = it }
+                                            onStatusChange = { libraryStatus = it },
+                                            onAddClick = { addBooks() }
                                         )
                                         if (!uiState.hasPermission || (uiState.books.isEmpty() && uiState.query.isBlank())) {
-                                            com.fruscio.reader.ui.components.common.LibraryEmptyState(uiState.hasPermission, uiState.isScanning, { requestStoragePermission() }, { pickingFolder = true })
+                                            com.fruscio.reader.ui.components.common.LibraryEmptyState(uiState.hasPermission, uiState.isScanning, { requestStoragePermission() }, { pickingFolder = true }, { addBooks() })
                                         } else if (shown.isEmpty() && uiState.query.isBlank()) {
                                             androidx.compose.material3.Text(
                                                 stringResource(R.string.filter_empty),
@@ -264,6 +268,57 @@ class MainActivity: AppCompatActivity() {
                     }
                 } // CompositionLocalProvider
             }
+        }
+    }
+
+    private val pickBooksLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments()
+    ) { uris -> if (uris.isNotEmpty()) importBooks(uris) }
+
+    private val addPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) pickBooks() else Toast.makeText(this, R.string.permission_needed_title, Toast.LENGTH_LONG).show()
+    }
+
+    // Below Android 11 the copy needs write access, asked before choosing the files.
+    private fun addBooks() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R &&
+            checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+        ) addPermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        else pickBooks()
+    }
+
+    private fun pickBooks() {
+        try {
+            // Any type: many providers give CBZ and CBR no usable MIME type. The extension decides.
+            pickBooksLauncher.launch(arrayOf("*/*"))
+        } catch (e: android.content.ActivityNotFoundException) {
+            Toast.makeText(this, R.string.add_book_no_picker, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun importBooks(uris: List<android.net.Uri>) {
+        val folder = (application as FruscioApp).libraryConfig.getRootDirectory()
+        lifecycleScope.launch {
+            val results = withContext(Dispatchers.IO) {
+                uris.map { uri ->
+                    val name = runCatching {
+                        contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+                    }.getOrNull()
+                    importBook(folder, name) { contentResolver.openInputStream(uri) }
+                }
+            }
+            val counts = results.groupingBy { it }.eachCount()
+            val message = listOf(
+                ImportResult.ADDED to R.string.add_book_done,
+                ImportResult.EXISTS to R.string.add_book_exists,
+                ImportResult.UNSUPPORTED to R.string.add_book_unsupported,
+                ImportResult.FAILED to R.string.add_book_failed
+            ).mapNotNull { (result, text) -> counts[result]?.let { getString(text, it) } }.joinToString(" · ")
+            Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
+            if (ImportResult.ADDED in counts) viewModel.scanBooks()
         }
     }
 

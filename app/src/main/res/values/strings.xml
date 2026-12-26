@@ -250,4 +250,10 @@
         <item quantity="one">%d book</item>
         <item quantity="other">%d books</item>
     </plurals>
+    <string name="add_book">Add book</string>
+    <string name="add_book_done">Books added: %1$d</string>
+    <string name="add_book_exists">Already there: %1$d</string>
+    <string name="add_book_unsupported">Unsupported format: %1$d</string>
+    <string name="add_book_failed">Copy failed: %1$d</string>
+    <string name="add_book_no_picker">No file picker on this device</string>
 </resources>

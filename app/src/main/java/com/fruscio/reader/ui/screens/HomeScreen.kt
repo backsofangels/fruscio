@@ -44,6 +44,7 @@ fun HomeScreen(
     onSyncClick: () -> Unit,
     onGrantPermission: () -> Unit = {},
     onChooseFolder: () -> Unit = {},
+    onAddBook: () -> Unit = {},
     onOpenLibrary: (com.fruscio.reader.ui.components.books.StatusFilter) -> Unit = {}
 ) {
     // Only books that really have progress, the one read last first.
@@ -70,7 +71,7 @@ fun HomeScreen(
 
     val shelves: LazyListScope.() -> Unit = {
         if (!uiState.hasPermission || uiState.books.isEmpty()) {
-            item { LibraryEmptyState(uiState.hasPermission, uiState.isScanning, onGrantPermission, onChooseFolder) }
+            item { LibraryEmptyState(uiState.hasPermission, uiState.isScanning, onGrantPermission, onChooseFolder, onAddBook) }
         }
         if (uiState.hasPermission) {
             shelf(R.string.other_reading, reading.drop(1), true, onOpenBook) { onOpenLibrary(StatusFilter.READING) }

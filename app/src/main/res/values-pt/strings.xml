@@ -229,4 +229,10 @@
         <item quantity="one">%d livro</item>
         <item quantity="other">%d livros</item>
     </plurals>
+    <string name="add_book">Adicionar livro</string>
+    <string name="add_book_done">Livros adicionados: %1$d</string>
+    <string name="add_book_exists">Já existiam: %1$d</string>
+    <string name="add_book_unsupported">Formato não suportado: %1$d</string>
+    <string name="add_book_failed">Falha ao copiar: %1$d</string>
+    <string name="add_book_no_picker">Não há seletor de arquivos neste dispositivo</string>
 </resources>
