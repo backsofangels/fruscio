@@ -91,7 +91,7 @@ LibraryViewModel.scanBooks()
      -> BookDao.insertBook()                      (REPLACE on the existing id: keeps id, lastLocationJson, progression)
      -> TocDao.replaceForBook()                   (from metadata.toc; only if tocDao present and tocImported == false or file changed)
      -> cover: old cover file deleted only after the row points at the new one
-     -> orphans: rows whose filePath is no longer on disk are deleted (toc rows and cover file too)
+     -> orphans: rows of the current root whose file no longer exists are deleted (toc rows and cover file too). Rows of another folder are never touched, so changing folder keeps positions; `allBooks` shows only the current root
 ```
 - `RawMetadata.toc` carries TOC items from the parser. There is no second TOC pass for EPUB.
 - Scanner depth and exclusions are intentional. Do not change them unless the user asks.
@@ -212,7 +212,7 @@ Use the Gradle wrapper. On this Windows machine, use PowerShell and `gradlew.bat
 - Maestro E2E suite in `maestro/` (flows `00_*.yaml`..`22_*.yaml` plus `99_empty_and_permission` (it clears app data, keep it last), shared steps in `maestro/lib/`, test books in `maestro/fixtures/`, pushed by `run.ps1` only for the flows tagged `fixtures`). Run `.\maestro\run.ps1` (`-Build` to assemble first, `-Flow '03_*'` for one flow, `-Smoke` for the flows tagged `tags: [smoke]`: 00, 01, 02, 03, 06, 07, about 3 minutes) on an emulator only: it refuses non-emulator serials, installs the debug APK, wipes app data, sets `root_path=/sdcard/Books` and grants storage, then runs every flow (about 5 min; the smoke subset about 3). Needs the 5 test epubs in `/sdcard/Books` (or `-BooksDir`). Maestro lives in `C:\Users\backs\maestro` (on PATH). The reader text is a Canvas, so flows assert the footer (`immersive_footer_text`), the seek bar and other view ids, not the page text. The app does not scan on start: `00_sync` presses Sync. Run the smoke subset after each implementation and the full suite before a release; add a flow for each new feature (tag it `smoke` only if it is a main path).
 - Instrumented tests: `LibraryInstrumentedTest`, `LibraryScreenTest`, `SettingsScreenTest`. They are not run in CI.
 - `jacocoTestReport` task exists for debug unit-test coverage.
-- Current status (last run on this tree): `:app:testDebugUnitTest` 46 tests and `:fruscio-reading-engine:testDebugUnitTest` 77 tests pass. Maestro full suite: 22 of 22 flows passed before the restyling of 2026-12-22 (not re-run since).
+- Current status (last run on this tree): `:app:testDebugUnitTest` 49 tests and `:fruscio-reading-engine:testDebugUnitTest` 77 tests pass. Maestro full suite: 22 of 22 flows passed before the restyling of 2026-12-22 (not re-run since).
 - Known gap: no EPUB-fixture end-to-end test of `syncLibrary()` through the real parser. Check whether `LibraryRepositorySyncTest` covers it before adding one.
 
 ## 10. CI

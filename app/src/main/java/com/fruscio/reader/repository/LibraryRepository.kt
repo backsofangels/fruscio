@@ -10,8 +10,8 @@ import com.fruscio.reader.library.LibraryConfig
 import com.fruscio.reader.library.LibraryScanner
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 class LibraryRepository(
@@ -22,10 +22,13 @@ class LibraryRepository(
     private val tocDao: TocDao? = null
 ) {
     // Older scans stored an Italian placeholder as author: read it as unknown, the UI names it in its language.
-    val allBooks = bookDao.getAllBooksFlow().map { books ->
-        books.map { if (it.author == "Autore Sconosciuto") it.copy(author = null) else it }
+    // Only the current folder is shown: rows of other folders stay, with their reading positions.
+    val allBooks = combine(bookDao.getAllBooksFlow(), libraryConfig.rootPathFlow) { books, root ->
+        books.filter { it.isIn(root) }.map { if (it.author == "Autore Sconosciuto") it.copy(author = null) else it }
     }
     private val _tag = "LibraryRepository"
+
+    private fun EbookEntity.isIn(root: String) = File(filePath).absoluteFile.parent == File(root).absolutePath
 
     suspend fun syncLibrary() = withContext(Dispatchers.IO) {
         val rootDirectory = libraryConfig.getRootDirectory()
@@ -133,8 +136,8 @@ class LibraryRepository(
             }
         }
 
-        val pathsOnDisk = filesOnDisk.map { it.absolutePath }.toSet()
-        bookDao.getAllBooksFlow().first().filter { it.filePath !in pathsOnDisk }.forEach { row ->
+        // Only files gone from this folder: rows of other folders (maybe on a removed card) are never touched.
+        bookDao.getAllBooksFlow().first().filter { it.isIn(rootDirectory.path) && !File(it.filePath).exists() }.forEach { row ->
             tocDao?.deleteForBook(row.id)
             coverManager.deleteCover(row.coverPath)
             bookDao.deleteBook(row)

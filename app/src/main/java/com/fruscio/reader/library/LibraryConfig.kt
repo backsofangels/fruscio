@@ -11,6 +11,8 @@ import java.io.File
 import androidx.core.content.edit
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 class LibraryConfig(private val context: Context) {
     private val TAG = "LibraryConfig"
@@ -71,7 +73,11 @@ class LibraryConfig(private val context: Context) {
         set(value) {
             Log.d(TAG, "Setting root path to: $value")
             prefs.edit { putString(KEY_ROOT_PATH, value) }
+            rootPathState.value = value
         }
+
+    private val rootPathState by lazy { MutableStateFlow(rootPath) }
+    val rootPathFlow: StateFlow<String> get() = rootPathState
 
     fun getRootDirectory(): File {
         val dir = File(rootPath)
