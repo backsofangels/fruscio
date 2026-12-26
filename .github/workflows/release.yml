@@ -66,14 +66,14 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
-      # versionName = tag senza "v". versionCode = numero di tag v*: ogni nuovo tag lo aumenta di 1.
+      # versionName = tag senza "v". versionCode = numero di tag v* × 10000: lascia spazio alle nightly (nightly.yml).
       # shortcut: cancellare un tag lo fa scendere; in quel caso sommare un offset.
       - name: Versione dal tag
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           echo "ORG_GRADLE_PROJECT_releaseVersionName=${TAG#v}" >> $GITHUB_ENV
-          echo "ORG_GRADLE_PROJECT_releaseVersionCode=$(git tag -l 'v*' | wc -l)" >> $GITHUB_ENV
+          echo "ORG_GRADLE_PROJECT_releaseVersionCode=$(( $(git tag -l 'v*' | wc -l) * 10000 ))" >> $GITHUB_ENV
 
       - name: Build Release APK
         run: ./gradlew assembleRelease

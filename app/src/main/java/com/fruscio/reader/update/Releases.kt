@@ -11,7 +11,7 @@ import java.net.URL
 object Releases {
     private const val LAUNCHER_PACKAGE = "com.fruscio.launcher"
     private const val LATEST = "https://api.github.com/repos/backsofangels/fruscio/releases/latest"
-    private const val PAGE = "https://github.com/backsofangels/fruscio/releases"
+    private const val PAGE = "https://github.com/backsofangels/fruscio/releases/latest"
 
     fun hasLauncher(context: Context): Boolean =
         runCatching { context.packageManager.getPackageInfo(LAUNCHER_PACKAGE, 0) }.isSuccess

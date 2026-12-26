@@ -92,7 +92,8 @@ End-to-end flows are in `maestro/`, run with [Maestro](https://maestro.mobile.de
 
 ## Continuous integration
 
-* `ci.yml` runs on pull requests and pushes to `develop` and `main`. It runs the `:app` and `:fruscio-reading-engine` unit tests and `assembleDebug` on JDK 17, and uploads the test reports when it fails.
+* `nightly.yml` runs on every push to `develop`. It calls `ci.yml`, then publishes a signed APK in the `nightly` pre-release.
+* `ci.yml` runs on pull requests to `develop` and `main` and on pushes to `main`. It runs the `:app` and `:fruscio-reading-engine` unit tests and `assembleDebug` on JDK 17, and uploads the test reports when it fails.
 * `release.yml` runs on tags `v*.*.*`. It calls `ci.yml`, builds the release APK, signs it with the repository secrets and publishes a GitHub Release.
 
 ## License
