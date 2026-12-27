@@ -66,7 +66,8 @@ maestro/                     Maestro E2E flows and run.ps1 (full suite, or `-Smo
 app/src/test/                JVM/Robolectric unit tests (see section 9)
 app/src/androidTest/         Instrumented UI tests (not run in CI)
 docs/                        local untracked notes only (.gitignore has a docs/*.md rule)
-.github/workflows/ci.yml       CI: unit tests and debug build on PRs and pushes to develop/main (also called by release.yml)
+.github/workflows/ci.yml       CI: unit tests and debug build on PRs and pushes to main (also called by nightly.yml and release.yml)
+.github/workflows/nightly.yml  Nightly: every push to develop, signed APK in the `nightly` pre-release
 .github/workflows/release.yml  Release: needs ci, builds the release APK, signs it and publishes it on tags
 ```
 
@@ -124,12 +125,12 @@ LibraryViewModel.scanBooks()
 - **Changing the schema:** bump the version, prefer `@AutoMigration` (new NOT NULL columns need `@ColumnInfo(defaultValue = ...)`), commit the new JSON. Hand-written SQL runs on old SQLite (minSdk 25): no `RENAME COLUMN` or `DROP COLUMN`, recreate the table. `MigrationTest` fails when a version 7 database no longer opens with its rows. A database newer than the app (older build installed over a newer one) makes the app crash, on purpose: the data stays.
 
 ### Updates
-- Only without `com.fruscio.launcher` (with it, the launcher updates the app). `UpdateJob` runs every 6 hours with a network, persisted across reboots, and notifies once per release; the tap opens the GitHub releases page. Settings > Informazioni > Cerca aggiornamenti checks by hand. Versions compare on the numeric part only. Android 13+ asks `POST_NOTIFICATIONS` once, after storage is granted. This is the only network access of the app.
+- Only without `com.fruscio.launcher` (with it, the launcher updates the app). `UpdateJob` runs every 6 hours with a network, persisted across reboots, and notifies once per release; the tap opens the latest stable release page (`/releases/latest`, so never the nightly). Settings > Informazioni > Cerca aggiornamenti checks by hand. Versions compare on the numeric part only. Android 13+ asks `POST_NOTIFICATIONS` once, after storage is granted. This is the only network access of the app.
 
 ### Settings
 - `LibraryConfig` persists to SharedPreferences `library_prefs`. It exposes observable Compose state (`mutableFloatStateOf`, `mutableStateOf`).
 - Keys (`LibraryConfig.kt`): `root_path`, `background_mode` (default 0), `font_size_scale` (default 0.85), `font_choice`, `force_bold`, `line_spacing` (default 1.5, range 1.0..2.0; presets in Settings, slider in the reader sheet), `side_margin` (default 0.1 = 10% of the width per side, range 0.02..0.18; top and bottom are fixed), `publisher_styles` (default true; false makes the reader ignore the book's CSS, which is faster), `volume_keys`, `invert_touches`, `justify` (Android 8+ only, hidden below), `hyphenation` (locale from the book's dc:language), `brightness` (-1 = system; slider with its value and a "Sistema" chip in the reader sheet; the slider is dimmed while on system), `keep_screen_on`, `lock_cover` (default off; `ui/LockWallpaper.kt` puts the cover of the book being read on the lock screen, `lock_cover_applied` remembers it so that turning it off clears only our wallpaper), `status_clock`/`status_battery`/`status_title`/`status_percent` (reader status items), `tap_center` (size of the menu tap block, default 0.4), `volume_step` (0 page, 1 chapter), `vertical_margin` (top and bottom, fraction of the page height, default 0.02, range 0.01..0.08), `automatic_scan` (default true: scan on every app start once storage permission is granted). Settings > Gestione libreria > Esporta Database copies `fruscio_library.db` to the Downloads folder. The library folder is picked in Settings (`FolderPickerMenu`, sets `root_path` and rescans). Library sort (recent/title/author, saved as `library_sort`) and search (in memory only) live in `LibraryViewModel`. Settings > Informazioni has the About page and the third-party licence list (`AboutMenu.kt`, a static list: update it when a dependency or font is added). The Settings list rows show the values in force for Appearance (font, size) and Library (folder). Settings > Gestione libreria > Reset Libreria (test aid, debug builds only via `BuildConfig.DEBUG`, asks confirmation) deletes every book row, TOC and cover; the epubs stay and the next scan imports them again.
-- The last two rows of the Settings list (device settings, launcher settings) show only when `com.fruscio.launcher` is installed (`<queries>` in the manifest). The launcher action in `SettingsScreen.kt` is a placeholder.
+- The last two rows of the Settings list (device settings, launcher settings) show only when `com.fruscio.launcher` is installed (`<queries>` in the manifest). The launcher row opens its settings (`com.fruscio.launcher.action.SETTINGS`), where the nightly channel is switched on.
 - `ReaderConfig.kt` exists in `library/`. Check it before adding reader-only settings so you do not duplicate keys.
 - Every new numeric setting uses `mutableFloatStateOf` so Compose observes it.
 
@@ -217,7 +218,8 @@ Use the Gradle wrapper. On this Windows machine, use PowerShell and `gradlew.bat
 
 ## 10. CI
 
-- `.github/workflows/ci.yml` (`test` job): JDK 17, `:app:testDebugUnitTest`, `:fruscio-reading-engine:testDebugUnitTest` and `assembleDebug` on PRs and pushes to `develop` and `main`; it is also `workflow_call`, with `concurrency` that cancels the older run. Failing runs upload the test reports. To make it block merges, require the `test` check in the branch rules on GitHub (not set by the file).
+- `.github/workflows/ci.yml` (`test` job): JDK 17, `:app:testDebugUnitTest`, `:fruscio-reading-engine:testDebugUnitTest` and `assembleDebug` on PRs to `develop` and `main` and pushes to `main` (pushes to `develop` run it through `nightly.yml`); it is also `workflow_call`, with `concurrency` that cancels the older run. Failing runs upload the test reports. To make it block merges, require the `test` check in the branch rules on GitHub (not set by the file).
+- `.github/workflows/nightly.yml`: every push to `develop` and manual dispatch (develop only). `ci`, then a release build, signed, published as the only pre-release tagged `nightly` (recreated each time; `releases/latest` ignores it). A schema merged into `develop` is published: its migration must not change afterwards.
 - `.github/workflows/release.yml`: only on tags `v*.*.*` and manual dispatch. Job `ci` calls `ci.yml`; `build` needs it (JDK 17, `./gradlew assembleRelease`, uploads the unsigned APK); `sign-and-release` runs only on `refs/tags/v*`, signs with the repository secrets and creates a GitHub Release. The step that installs the Android SDK runs only under `act`.
 - Maestro is not in CI (it needs an emulator): run the smoke subset locally.
 - Workflow comments are in Italian. Keep them as they are unless asked.
@@ -229,7 +231,7 @@ Use the Gradle wrapper. On this Windows machine, use PowerShell and `gradlew.bat
 3. **Format support is EPUB, CBZ and CBR.** PDF is in `EbookFormat` but has no `ParserStrategy`. The scanner filters on `supportedFormats`, so they are skipped. Maestro covers CBZ (`20_comic`) and CBR (`21_cbr`, not run yet).
 4. **Storage permissions.** `MANAGE_EXTERNAL_STORAGE` plus legacy `READ/WRITE_EXTERNAL_STORAGE` with `maxSdkVersion`. This needs a clear permission UX.
 5. **Tests and language.** Maestro and `androidTest` assert Italian text; `maestro/run.ps1` sets the app language to `it` on Android < 13.
-6. **Version.** `release.yml` sets them from the tag: `versionName` is the tag without the `v`, `versionCode` is the number of `v*` tags (so never delete a released tag). The values in `app/build.gradle` are only for local builds.
+6. **Version.** `release.yml` sets them from the tag: `versionName` is the tag without the `v`, `versionCode` is the number of `v*` tags × 10000 (so never delete a released tag). Nightly: the same plus the commits since the newest tag, `versionName` `<tag>-nightly.<commits>`, so it installs over the stable and the next stable installs over it. The values in `app/build.gradle` are only for local builds.
 7. **Licensing.** The project is Apache-2.0: `LICENSE`, `README.md` and the `FruscioApp.kt` header agree. The only source header is in `FruscioApp.kt`. Do not change license text without asking.
 8. **Build artifacts in repo root.** `build.log` and `mupdf-font-debug.log` are untracked logs and are gitignored. Do not treat them as sources.
 9. **Still open from the inefficiency review**: reader saves that go through a full `LibraryViewModel` instead of the repository directly. Verify it against the code before changing it.

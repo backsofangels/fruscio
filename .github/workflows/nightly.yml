@@ -1,0 +1,106 @@
+name: Nightly APK
+
+# Ogni push su develop (merge commit compresi). Mai sulle PR: la chiave di firma resta fuori portata.
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+# Un solo giro alla volta: annullarne uno a metà pubblicazione lascerebbe la release senza APK.
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: github.ref == 'refs/heads/develop'
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: ci
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.version.outputs.code }}
+      name: ${{ steps.version.outputs.name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # servono i tag e la storia per il versionCode
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Override local.properties
+        run: echo "sdk.dir=${ANDROID_HOME:-/usr/local/lib/android/sdk}" > local.properties
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      # versionCode = numero di tag v* × 10000 + commit dopo l'ultimo tag (release.yml usa lo stesso × 10000):
+      # la nightly si installa sopra la stabile e la stabile successiva sopra tutte le nightly.
+      - name: Versione
+        id: version
+        run: |
+          last=$(git for-each-ref --sort=-creatordate --count=1 --format='%(refname:short)' 'refs/tags/v*')
+          commits=$(git rev-list --count "$last..HEAD")
+          if [ "$commits" -ge 10000 ]; then echo "Troppi commit dopo $last: serve un tag"; exit 1; fi
+          code=$(( $(git tag -l 'v*' | wc -l) * 10000 + commits ))
+          name="${last#v}-nightly.$commits"
+          echo "code=$code" >> $GITHUB_OUTPUT
+          echo "name=$name" >> $GITHUB_OUTPUT
+          echo "ORG_GRADLE_PROJECT_releaseVersionCode=$code" >> $GITHUB_ENV
+          echo "ORG_GRADLE_PROJECT_releaseVersionName=$name" >> $GITHUB_ENV
+
+      - name: Build Release APK
+        run: ./gradlew assembleRelease
+
+      - name: Upload unsigned APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-apk
+          path: app/build/outputs/apk/release/*.apk
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download unsigned APK
+        uses: actions/download-artifact@v4
+        with:
+          name: unsigned-apk
+          path: release/
+
+      - name: Sign APK
+        id: sign_apk
+        uses: ilharp/sign-android-release@v1
+        with:
+          releaseDir: release/
+          signingKey: ${{ secrets.SIGNING_KEY }}
+          keyAlias: ${{ secrets.KEY_ALIAS }}
+          keyStorePassword: ${{ secrets.KEY_STORE_PASSWORD }}
+          keyPassword: ${{ secrets.KEY_PASSWORD }}
+          buildToolsVersion: 34.0.0
+
+      # Una sola pre-release "nightly", ricreata sul commit appena buildato. releases/latest ignora le pre-release,
+      # quindi chi è sulla stabile non la vede. Il tag non è v*: non conta nel versionCode.
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          CODE: ${{ needs.build.outputs.code }}
+          NAME: ${{ needs.build.outputs.name }}
+        run: |
+          # Il launcher legge il versionCode da questo nome: se cambia, gli aggiornamenti nightly si fermano in silenzio.
+          apk="release/Fruscio-nightly-$CODE.apk"
+          mv "${{ steps.sign_apk.outputs.signedFile }}" "$apk"
+          if gh release view nightly > /dev/null 2>&1; then gh release delete nightly --cleanup-tag --yes; fi
+          gh release create nightly "$apk" --prerelease --target "$GITHUB_SHA" --title "Nightly $NAME" \
+            --notes "Build di sviluppo da develop ($GITHUB_SHA). Può contenere errori."

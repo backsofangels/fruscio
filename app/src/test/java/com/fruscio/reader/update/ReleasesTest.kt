@@ -13,5 +13,8 @@ class ReleasesTest {
         assertFalse(Releases.isNewer("v1.1", "1.1.0"))
         assertFalse(Releases.isNewer("v1.0.0", "1.1.0"))
         assertFalse(Releases.isNewer("nightly", "1.0.0"))
+        // A nightly installed ("<last tag>-nightly.N"): its own tag is not offered back, the next one is.
+        assertFalse(Releases.isNewer("v1.2.1", "1.2.1-nightly.34"))
+        assertTrue(Releases.isNewer("v1.2.2", "1.2.1-nightly.34"))
     }
 }
