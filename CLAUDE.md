@@ -13,7 +13,19 @@ Fruscio (repo `fruscio`, package `com.fruscio.reader`) is an Android e-reader ap
 
 Current state: EPUB, CBZ and CBR have a parser and a reader. PDF is in the data model but not discoverable by the scanner.
 
-Git: `develop` and `main` are the integration branches; work happens on feature branches and lands through PRs (small CI changes went straight to `develop`). Releases are tags `v*.*.*` (the last ones are `v0.1.0-alpha-N`).
+Git: two permanent branches, no nightly branch.
+
+| Branch | Role | What runs |
+|---|---|---|
+| `feature/*`, `fix/*` | work, cut from `develop` | CI on the PR |
+| `develop` | integration | every push publishes the nightly, so merge only usable work |
+| `main` | what is released | CI, then a `v*.*.*` tag on it publishes the release |
+
+- Work lands on `develop` through a PR. Release: fast-forward `main` to `develop`, tag `main`.
+- When the tag is on the commit that `develop` gets, push the tag before `develop`: the nightly then has the release's `versionCode` and is offered to nobody.
+- Urgent hotfix: branch from `main`, merge into `main`, tag, then merge `main` back into `develop` at once. Otherwise the next nightly installs over the fixed release without the fix.
+- A hotfix release has a higher `versionCode` than any nightly. If `develop` already published a newer DB schema, release from `develop` instead: the older schema crashes at start on a nightly install.
+- Never delete a `v*` tag (`versionCode` would go down).
 
 Schema 7 is the 1.0 baseline: a schema change must keep the library and the reading positions (see section 4, Persistence).
 
