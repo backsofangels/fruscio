@@ -7,3 +7,8 @@ appId: com.fruscio.reader
     element: "Informazioni"
 - tapOn: "Informazioni"
 - assertVisible: "Cerca aggiornamenti"
+# The nightly switch asks before it goes on; cancelling leaves it off.
+- tapOn: "Avvisi per le versioni nightly"
+- assertVisible: ".*versioni di sviluppo.*"
+- tapOn: "Annulla"
+- assertNotVisible: ".*versioni di sviluppo.*"

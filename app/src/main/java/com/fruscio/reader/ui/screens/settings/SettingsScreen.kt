@@ -14,7 +14,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
@@ -87,7 +89,7 @@ fun SettingsScreen(libraryConfig: LibraryConfig, onLibraryFolderChanged: () -> U
 
             is SettingsNavigation.Category -> {
                 val context = LocalContext.current
-                val items = settingsList.filter { it.categoryRes == nav.categoryRes && (it.key != SettingKey.CHECK_UPDATES || !Releases.hasLauncher(context)) }
+                val items = settingsList.filter { it.categoryRes == nav.categoryRes && ((it.key != SettingKey.CHECK_UPDATES && it.key != SettingKey.NIGHTLY_UPDATES) || !Releases.hasLauncher(context)) }
                 CategorySubMenu(
                     title = stringResource(id = nav.categoryRes),
                     items = items,
@@ -242,7 +244,8 @@ fun CategorySubMenu(
                     item.key == SettingKey.LINE_SPACING -> LineSpacingStepper(config) {}
                     item.key == SettingKey.MARGINS -> SideMarginStepper(config) {}
                     item.key == SettingKey.VERTICAL_MARGINS -> VerticalMarginStepper(config) {}
-                    item.key == SettingKey.CHECK_UPDATES -> CheckUpdatesRow()
+                    item.key == SettingKey.CHECK_UPDATES -> CheckUpdatesRow(config)
+                    item.key == SettingKey.NIGHTLY_UPDATES -> NightlyRow(config)
                     else -> Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -270,27 +273,28 @@ fun CategorySubMenu(
 
 /** Asks GitHub now. The answer shows in the row, so it does not depend on notifications; a new release opens with a tap. */
 @Composable
-private fun CheckUpdatesRow() {
+private fun CheckUpdatesRow(config: LibraryConfig) {
     val context = LocalContext.current
     val colors = LocalAppColors.current
     val scope = rememberCoroutineScope()
-    var status by remember { mutableStateOf<String?>(null) }
-    var found by remember { mutableStateOf(false) }
-    var checking by remember { mutableStateOf(false) }
+    var status by remember(config.nightlyUpdates) { mutableStateOf<String?>(null) }
+    var found by remember(config.nightlyUpdates) { mutableStateOf<Releases.Update?>(null) }
+    var checking by remember(config.nightlyUpdates) { mutableStateOf(false) }
     Column(
         Modifier
             .fillMaxWidth()
             .clickable(enabled = !checking) {
-                if (found) {
-                    runCatching { context.startActivity(Releases.pageIntent()) }.onFailure { Log.w("SettingsScreen", "No browser", it) }
+                val update = found
+                if (update != null) {
+                    runCatching { context.startActivity(Releases.pageIntent(update.page)) }.onFailure { Log.w("SettingsScreen", "No browser", it) }
                     return@clickable
                 }
                 checking = true
                 status = context.getString(R.string.update_checking)
                 scope.launch {
-                    val result = withContext(Dispatchers.IO) { runCatching { Releases.newVersion(context) } }
-                    val version = result.getOrNull()
-                    found = version != null
+                    val result = withContext(Dispatchers.IO) { runCatching { Releases.newVersion(context, config.nightlyUpdates) } }
+                    val version = result.getOrNull()?.version
+                    found = result.getOrNull()
                     status = when {
                         result.isFailure -> context.getString(R.string.update_failed)
                         version == null -> context.getString(R.string.update_none)
@@ -305,6 +309,26 @@ private fun CheckUpdatesRow() {
         Text(stringResource(R.string.setting_check_updates), color = colors.onBg.copy(alpha = 0.87f), style = MaterialTheme.typography.bodyLarge)
         status?.let { Text(it, color = colors.onBgMuted, style = MaterialTheme.typography.bodyMedium) }
     }
+}
+
+/** The switch of the nightly notices: it goes on only after the warning. */
+@Composable
+private fun NightlyRow(config: LibraryConfig) {
+    var asking by remember { mutableStateOf(false) }
+    SwitchRow(stringResource(R.string.setting_nightly), config.nightlyUpdates) { on ->
+        if (on) asking = true else config.updateNightlyUpdates(false)
+    }
+    val colors = LocalAppColors.current
+    if (asking) AlertDialog(
+        onDismissRequest = { asking = false },
+        containerColor = colors.bg,
+        title = { Text(stringResource(R.string.setting_nightly), color = colors.onBg) },
+        text = { Text(stringResource(R.string.nightly_warning), color = colors.onBgMuted) },
+        confirmButton = {
+            TextButton(onClick = { config.updateNightlyUpdates(true); asking = false }) { Text(stringResource(R.string.nightly_enable), color = colors.onBg) }
+        },
+        dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel), color = colors.onBg) } }
+    )
 }
 
 /** Section title shown above the first row of each group of Aspetto e tipografia. */

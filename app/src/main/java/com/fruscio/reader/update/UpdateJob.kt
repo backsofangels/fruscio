@@ -13,6 +13,7 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.core.content.ContextCompat
+import com.fruscio.reader.FruscioApp
 import com.fruscio.reader.R
 import kotlin.concurrent.thread
 
@@ -27,7 +28,8 @@ class UpdateJob : JobService() {
         }
         thread {
             val failed = try {
-                Releases.newVersion(this)?.let { notify(this, it) }
+                val nightly = (application as FruscioApp).libraryConfig.nightlyUpdates
+                Releases.newVersion(this, nightly)?.let { notify(this, it) }
                 false
             } catch (e: Exception) {
                 Log.w(TAG, "update check failed", e)
@@ -65,7 +67,8 @@ class UpdateJob : JobService() {
 
         private fun manager(context: Context) = context.getSystemService(NotificationManager::class.java)
 
-        private fun notify(context: Context, version: String) {
+        private fun notify(context: Context, update: Releases.Update) {
+            val version = update.version
             val manager = manager(context)
             val prefs = context.getSharedPreferences("release_check", Context.MODE_PRIVATE)
             // Once per release: a dismissed notice must not come back every six hours.
@@ -85,7 +88,7 @@ class UpdateJob : JobService() {
                 builder.setSmallIcon(android.R.drawable.stat_sys_download_done)
                     .setContentTitle(strings.getString(R.string.update_available, version))
                     .setContentText(strings.getString(R.string.update_notice_body))
-                    .setContentIntent(PendingIntent.getActivity(context, 0, Releases.pageIntent(), PendingIntent.FLAG_IMMUTABLE))
+                    .setContentIntent(PendingIntent.getActivity(context, 0, Releases.pageIntent(update.page), PendingIntent.FLAG_IMMUTABLE))
                     .setAutoCancel(true)
                     .build()
             )

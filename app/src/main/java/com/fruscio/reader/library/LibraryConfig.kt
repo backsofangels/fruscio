@@ -31,6 +31,7 @@ class LibraryConfig(private val context: Context) {
         private const val KEY_LIBRARY_SORT = "library_sort"
         private const val KEY_VERTICAL_MARGIN = "vertical_margin"
         private const val KEY_AUTOMATIC_SCAN = "automatic_scan"
+        private const val KEY_NIGHTLY_UPDATES = "nightly_updates"
         private const val KEY_READER_HINT_SEEN = "reader_hint_seen"
         private const val KEY_HYPHENATION = "hyphenation"
         private const val KEY_BRIGHTNESS = "brightness"
@@ -299,6 +300,15 @@ class LibraryConfig(private val context: Context) {
     fun updateAutomaticScan(newValue: Boolean) {
         automaticScan = newValue
         prefs.edit { putBoolean(KEY_AUTOMATIC_SCAN, newValue) }
+    }
+
+    /** Also announce the development builds (only without the launcher). Off unless switched on. */
+    var nightlyUpdates by mutableStateOf(prefs.getBoolean(KEY_NIGHTLY_UPDATES, false))
+        private set
+
+    fun updateNightlyUpdates(newValue: Boolean) {
+        nightlyUpdates = newValue
+        prefs.edit { putBoolean(KEY_NIGHTLY_UPDATES, newValue) }
     }
 
     /** Order of the book list, the ordinal of [LibrarySort]. */

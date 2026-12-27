@@ -223,4 +223,7 @@
     <string name="update_available">È disponibile Fruscio %1$s</string>
     <string name="update_notice_body">Tocca per aprire la pagina di download.</string>
     <string name="update_channel">Aggiornamenti</string>
+    <string name="setting_nightly">Avvisi per le versioni nightly</string>
+    <string name="nightly_warning">Ricevi un avviso anche per le versioni di sviluppo, pubblicate a ogni modifica. Possono contenere errori. Si scaricano e installano a mano. Se disattivi, resti sulla versione installata fino alla prossima stabile.</string>
+    <string name="nightly_enable">Attiva</string>
 </resources>

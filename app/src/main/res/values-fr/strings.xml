@@ -223,4 +223,7 @@
     <string name="update_available">Fruscio %1$s est disponible</string>
     <string name="update_notice_body">Touchez pour ouvrir la page de téléchargement.</string>
     <string name="update_channel">Mises à jour</string>
+    <string name="setting_nightly">Notifications des versions nightly</string>
+    <string name="nightly_warning">Recevez aussi une notification pour les versions de développement, publiées à chaque modification. Elles peuvent contenir des erreurs. Le téléchargement et l\’installation sont manuels. Après désactivation, vous gardez la version installée jusqu\’à la prochaine version stable.</string>
+    <string name="nightly_enable">Activer</string>
 </resources>

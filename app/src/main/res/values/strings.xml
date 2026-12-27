@@ -245,4 +245,7 @@
     <string name="update_available">Fruscio %1$s is available</string>
     <string name="update_notice_body">Tap to open the download page.</string>
     <string name="update_channel">Updates</string>
+    <string name="setting_nightly">Nightly build notices</string>
+    <string name="nightly_warning">Also get a notice for development builds, published at every change. They may have errors. You download and install them by hand. After turning this off you stay on the installed build until the next stable release.</string>
+    <string name="nightly_enable">Turn on</string>
 </resources>
