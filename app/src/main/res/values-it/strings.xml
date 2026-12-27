@@ -93,6 +93,7 @@
     <string name="setting_keep_screen_on">Schermo sempre acceso</string>
     <string name="setting_lock_cover">Copertina nella schermata di blocco</string>
     <string name="category_status_bar">Barra di stato</string>
+    <string name="setting_distraction_free">Lettura senza distrazioni</string>
     <string name="setting_status_clock">Mostra l\'ora</string>
     <string name="setting_status_battery">Mostra la batteria</string>
     <string name="setting_status_title">Mostra il titolo</string>

@@ -18,6 +18,7 @@ enum class SettingKey {
     BRIGHTNESS,
     KEEP_SCREEN_ON,
     LOCK_COVER,
+    DISTRACTION_FREE,
     STATUS_CLOCK,
     STATUS_BATTERY,
     STATUS_TITLE,

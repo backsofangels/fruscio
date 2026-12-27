@@ -94,6 +94,7 @@
     <string name="setting_keep_screen_on">Manter a tela ligada</string>
     <string name="setting_lock_cover">Capa na tela de bloqueio</string>
     <string name="category_status_bar">Barra de status</string>
+    <string name="setting_distraction_free">Leitura sem distrações</string>
     <string name="setting_status_clock">Mostrar a hora</string>
     <string name="setting_status_battery">Mostrar a bateria</string>
     <string name="setting_status_title">Mostrar o título</string>

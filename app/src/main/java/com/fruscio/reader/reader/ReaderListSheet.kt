@@ -55,7 +55,7 @@ internal fun ReaderListSheet(host: ReaderHost, kind: SheetKind, close: () -> Uni
             }
             .setNegativeButton(R.string.action_cancel, null)
             .show()
-        dialog.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, it.decorView).hide(androidx.core.view.WindowInsetsCompat.Type.statusBars()) }
+        if (context.distractionFree()) dialog.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, it.decorView).hide(androidx.core.view.WindowInsetsCompat.Type.statusBars()) }
     }
 
     Column(Modifier.fillMaxWidth().padding(vertical = dimensionResource(R.dimen.spacing_16))) {

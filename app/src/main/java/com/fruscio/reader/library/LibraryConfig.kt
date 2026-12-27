@@ -38,6 +38,7 @@ class LibraryConfig(private val context: Context) {
         private const val KEY_HYPHENATION = "hyphenation"
         private const val KEY_BRIGHTNESS = "brightness"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
+        private const val KEY_DISTRACTION_FREE = "distraction_free"
         private const val KEY_STATUS_CLOCK = "status_clock"
         private const val KEY_STATUS_BATTERY = "status_battery"
         private const val KEY_STATUS_TITLE = "status_title"
@@ -216,6 +217,15 @@ class LibraryConfig(private val context: Context) {
     var lockCoverApplied: String?
         get() = prefs.getString(KEY_LOCK_COVER_APPLIED, null)
         set(value) = prefs.edit { putString(KEY_LOCK_COVER_APPLIED, value) }
+
+    /** Offered without the launcher only: see [com.fruscio.reader.reader.distractionFree]. */
+    var distractionFree by mutableStateOf(prefs.getBoolean(KEY_DISTRACTION_FREE, true))
+        private set
+
+    fun updateDistractionFree(newValue: Boolean) {
+        distractionFree = newValue
+        prefs.edit { putBoolean(KEY_DISTRACTION_FREE, newValue) }
+    }
 
     var statusClock by mutableStateOf(prefs.getBoolean(KEY_STATUS_CLOCK, true))
         private set

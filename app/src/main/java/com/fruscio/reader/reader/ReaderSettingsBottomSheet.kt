@@ -136,7 +136,7 @@ class ReaderSettingsBottomSheet : BottomSheetDialogFragment() {
                 // Try to hide system status bar on the dialog's window so it doesn't show when the sheet appears
                 try {
                     val dlgWindow = dlg?.window
-                    if (dlgWindow != null) {
+                    if (dlgWindow != null && requireContext().distractionFree()) {
                         try { WindowCompat.setDecorFitsSystemWindows(dlgWindow, false) } catch (_: Throwable) {}
                         val dlgController = WindowCompat.getInsetsController(dlgWindow, dlgWindow.decorView)
                         dlgController?.let {
@@ -154,6 +154,7 @@ class ReaderSettingsBottomSheet : BottomSheetDialogFragment() {
         // Ensure the activity re-applies immersive/hide-status behavior when the sheet is dismissed
         try {
             val act = activity ?: return
+            if (!act.distractionFree()) return
             val controller = WindowCompat.getInsetsController(act.window, act.window.decorView)
             controller?.let {
                 try {

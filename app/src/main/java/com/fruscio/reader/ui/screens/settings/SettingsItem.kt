@@ -23,6 +23,8 @@ val settingsList = listOfNotNull(
     SettingItem(SettingKey.BRIGHTNESS, com.fruscio.reader.R.string.setting_brightness, com.fruscio.reader.R.string.category_appearance),
     SettingItem(SettingKey.KEEP_SCREEN_ON, com.fruscio.reader.R.string.setting_keep_screen_on, com.fruscio.reader.R.string.category_appearance),
     SettingItem(SettingKey.LOCK_COVER, com.fruscio.reader.R.string.setting_lock_cover, com.fruscio.reader.R.string.category_appearance),
+    // Hidden when the launcher is installed (SettingsScreen): there it is always on.
+    SettingItem(SettingKey.DISTRACTION_FREE, com.fruscio.reader.R.string.setting_distraction_free, com.fruscio.reader.R.string.category_status_bar),
     SettingItem(SettingKey.STATUS_CLOCK, com.fruscio.reader.R.string.setting_status_clock, com.fruscio.reader.R.string.category_status_bar),
     SettingItem(SettingKey.STATUS_BATTERY, com.fruscio.reader.R.string.setting_status_battery, com.fruscio.reader.R.string.category_status_bar),
     SettingItem(SettingKey.STATUS_TITLE, com.fruscio.reader.R.string.setting_status_title, com.fruscio.reader.R.string.category_status_bar),

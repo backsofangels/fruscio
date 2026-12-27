@@ -93,6 +93,7 @@
     <string name="setting_keep_screen_on">Garder l\'écran allumé</string>
     <string name="setting_lock_cover">Couverture sur l’écran de verrouillage</string>
     <string name="category_status_bar">Barre d\'état</string>
+    <string name="setting_distraction_free">Lecture sans distraction</string>
     <string name="setting_status_clock">Afficher l\'heure</string>
     <string name="setting_status_battery">Afficher la batterie</string>
     <string name="setting_status_title">Afficher le titre</string>

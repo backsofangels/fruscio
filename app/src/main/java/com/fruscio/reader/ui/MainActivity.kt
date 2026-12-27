@@ -398,6 +398,8 @@ class MainActivity: AppCompatActivity() {
     }
 
     private fun hideSystemUI() {
+        // Without the launcher the library and the settings keep the system status bar.
+        if (!com.fruscio.reader.update.Releases.hasLauncher(this)) return
         val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
 
         windowInsetsController.systemBarsBehavior =

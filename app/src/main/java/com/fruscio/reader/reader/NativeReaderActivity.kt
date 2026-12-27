@@ -109,8 +109,12 @@ class NativeReaderActivity : AppCompatActivity(), ReaderHost {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         @Suppress("DEPRECATION") // without this the bar's background shows as a dark strip while a sheet is open
         window.statusBarColor = android.graphics.Color.TRANSPARENT
+        // The system bar, when shown, sits on the page: dark icons unless the theme is dark, and room for it.
+        val immersive = distractionFree()
+        if (!immersive) WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = themeMode != 2
+        val systemBar = if (immersive) 0 else WindowInsetsCompat.Type.statusBars()
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout())
+            val bars = insets.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout() or systemBar)
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
@@ -133,8 +137,10 @@ class NativeReaderActivity : AppCompatActivity(), ReaderHost {
         findViewById<View>(R.id.btn_toc).setOnClickListener { openTocPanel() }
         findViewById<View>(R.id.btn_bookmarks).setOnClickListener { openBookmarksPanel() }
         setupSeekBar()
-        statusBar.attach(findViewById(R.id.reader_status_bar_container))
-        statusBar.showItems(libraryConfig.statusClock, libraryConfig.statusBattery)
+        if (distractionFree()) {
+            statusBar.attach(findViewById(R.id.reader_status_bar_container))
+            statusBar.showItems(libraryConfig.statusClock, libraryConfig.statusBattery)
+        }
         applyWindowSettings()
         findViewById<TextView>(R.id.menu_book_title).text = intent.getStringExtra("BOOK_TITLE")
         findViewById<TextView>(R.id.menu_book_author).text = intent.getStringExtra("BOOK_AUTHOR")
@@ -426,6 +432,7 @@ class NativeReaderActivity : AppCompatActivity(), ReaderHost {
     }
 
     private fun hideSystemUI() {
+        if (!distractionFree()) return
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         controller.hide(WindowInsetsCompat.Type.statusBars())

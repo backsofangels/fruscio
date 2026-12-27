@@ -93,6 +93,7 @@
     <string name="setting_keep_screen_on">Bildschirm eingeschaltet lassen</string>
     <string name="setting_lock_cover">Cover auf dem Sperrbildschirm</string>
     <string name="category_status_bar">Statusleiste</string>
+    <string name="setting_distraction_free">Ablenkungsfreies Lesen</string>
     <string name="setting_status_clock">Uhrzeit anzeigen</string>
     <string name="setting_status_battery">Akku anzeigen</string>
     <string name="setting_status_title">Titel anzeigen</string>

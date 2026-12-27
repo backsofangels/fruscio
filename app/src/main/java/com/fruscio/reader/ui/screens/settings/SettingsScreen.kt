@@ -90,7 +90,7 @@ fun SettingsScreen(libraryConfig: LibraryConfig, onLibraryFolderChanged: () -> U
 
             is SettingsNavigation.Category -> {
                 val context = LocalContext.current
-                val items = settingsList.filter { it.categoryRes == nav.categoryRes && ((it.key != SettingKey.CHECK_UPDATES && it.key != SettingKey.NIGHTLY_UPDATES) || !Releases.hasLauncher(context)) }
+                val items = settingsList.filter { it.categoryRes == nav.categoryRes && (it.key !in withoutLauncherOnly || !Releases.hasLauncher(context)) }
                 CategorySubMenu(
                     title = stringResource(id = nav.categoryRes),
                     items = items,
@@ -129,6 +129,8 @@ fun SettingsScreen(libraryConfig: LibraryConfig, onLibraryFolderChanged: () -> U
     }
 }
 
+private val withoutLauncherOnly = setOf(SettingKey.CHECK_UPDATES, SettingKey.NIGHTLY_UPDATES, SettingKey.DISTRACTION_FREE)
+
 /** On/off settings shown as a switch in the row, no page of their own. */
 private fun booleanSetting(key: SettingKey, c: LibraryConfig): Pair<Boolean, (Boolean) -> Unit>? = when (key) {
     SettingKey.FORCE_BOLD -> c.forceBold to c::updateForceBold
@@ -140,6 +142,7 @@ private fun booleanSetting(key: SettingKey, c: LibraryConfig): Pair<Boolean, (Bo
     SettingKey.HYPHENATION -> c.hyphenation to c::updateHyphenation
     SettingKey.KEEP_SCREEN_ON -> c.keepScreenOn to c::updateKeepScreenOn
     SettingKey.LOCK_COVER -> c.lockCover to c::updateLockCover
+    SettingKey.DISTRACTION_FREE -> c.distractionFree to c::updateDistractionFree
     SettingKey.STATUS_CLOCK -> c.statusClock to c::updateStatusClock
     SettingKey.STATUS_BATTERY -> c.statusBattery to c::updateStatusBattery
     SettingKey.STATUS_TITLE -> c.statusTitle to c::updateStatusTitle

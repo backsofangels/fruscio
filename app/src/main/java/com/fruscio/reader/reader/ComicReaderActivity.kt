@@ -69,7 +69,7 @@ class ComicReaderActivity : AppCompatActivity(), ReaderHost {
             2 -> setTheme(R.style.Theme_Fruscio_Dark)
             else -> setTheme(R.style.Theme_Fruscio)
         }
-        WindowCompat.getInsetsController(window, window.decorView).apply {
+        if (distractionFree()) WindowCompat.getInsetsController(window, window.decorView).apply {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             hide(WindowInsetsCompat.Type.statusBars())
         }
@@ -79,8 +79,12 @@ class ComicReaderActivity : AppCompatActivity(), ReaderHost {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         @Suppress("DEPRECATION") // without this the bar's background shows as a dark strip while a sheet is open
         window.statusBarColor = android.graphics.Color.TRANSPARENT
+        // The system bar, when shown, sits on the page: dark icons unless the theme is dark, and room for it.
+        val immersive = distractionFree()
+        if (!immersive) WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = themeMode != 2
+        val systemBar = if (immersive) 0 else WindowInsetsCompat.Type.statusBars()
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout())
+            val bars = insets.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout() or systemBar)
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
@@ -100,8 +104,10 @@ class ComicReaderActivity : AppCompatActivity(), ReaderHost {
         findViewById<View>(R.id.btn_toc).visibility = View.GONE // a comic has no index
         findViewById<View>(R.id.btn_bookmarks).setOnClickListener { openBookmarksPanel() }
         setupSeekBar()
-        statusBar.attach(findViewById(R.id.reader_status_bar_container))
-        statusBar.showItems(libraryConfig.statusClock, libraryConfig.statusBattery)
+        if (distractionFree()) {
+            statusBar.attach(findViewById(R.id.reader_status_bar_container))
+            statusBar.showItems(libraryConfig.statusClock, libraryConfig.statusBattery)
+        }
         applyWindowSettings()
         findViewById<TextView>(R.id.menu_book_title).text = intent.getStringExtra("BOOK_TITLE")
         findViewById<TextView>(R.id.menu_book_author).text = intent.getStringExtra("BOOK_AUTHOR")
@@ -303,7 +309,7 @@ class ComicReaderActivity : AppCompatActivity(), ReaderHost {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.statusBars())
+        if (hasFocus && distractionFree()) WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.statusBars())
     }
 
     private companion object {

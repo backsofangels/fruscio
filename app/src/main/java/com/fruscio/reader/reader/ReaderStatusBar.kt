@@ -1,5 +1,7 @@
 package com.fruscio.reader.reader
 
+import com.fruscio.reader.update.Releases
+import com.fruscio.reader.FruscioApp
 import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -14,6 +16,12 @@ import com.fruscio.reader.R
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+/**
+ * The reader hides the system status bar and draws its own clock and battery: always with the launcher,
+ * else as chosen in Settings.
+ */
+fun Context.distractionFree() = Releases.hasLauncher(this) || (applicationContext as FruscioApp).libraryConfig.distractionFree
 
 /** Clock and battery strip at the top of the reader, refreshed by the minute tick and battery broadcasts (no timer). */
 class ReaderStatusBar(private val activity: Activity) {

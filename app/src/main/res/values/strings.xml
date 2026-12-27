@@ -106,6 +106,7 @@
     <string name="setting_keep_screen_on">Keep screen on</string>
     <string name="setting_lock_cover">Cover on the lock screen</string>
     <string name="category_status_bar">Status bar</string>
+    <string name="setting_distraction_free">Distraction-free reading</string>
     <string name="setting_status_clock">Show the time</string>
     <string name="setting_status_battery">Show the battery</string>
     <string name="setting_status_title">Show the title</string>
