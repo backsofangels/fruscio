@@ -172,7 +172,7 @@
     <string name="permission_needed_body">The app only reads the EPUB and CBZ/CBR files in the folder you choose.</string>
     <string name="permission_grant">Allow access</string>
     <string name="library_empty_title">No books in the library</string>
-    <string name="library_empty_body">Looking for EPUB and CBZ/CBR in: %1$s. Change the folder in Settings › Library management, then press Sync.</string>
+    <string name="library_empty_body">No EPUB or CBZ/CBR in this folder. Choose the folder where you keep your books; subfolders are not included.</string>
     <string name="summary_appearance">Background, font, line spacing, margins</string>
     <string name="summary_appearance_value" translatable="false">%1$s · %2$d%%</string>
     <string name="summary_library_value">Folder: %1$s</string>
@@ -248,4 +248,15 @@
     <string name="setting_nightly">Nightly build notices</string>
     <string name="nightly_warning">Also get a notice for development builds, published at every change. They may have errors. You download and install them by hand. After turning this off you stay on the installed build until the next stable release.</string>
     <string name="nightly_enable">Turn on</string>
+    <string name="folder_choose">Choose folder</string>
+    <plurals name="folder_row_books">
+        <item quantity="one">%d book</item>
+        <item quantity="other">%d books</item>
+    </plurals>
+    <string name="add_book">Add book</string>
+    <string name="add_book_done">Books added: %1$d</string>
+    <string name="add_book_exists">Already there: %1$d</string>
+    <string name="add_book_unsupported">Unsupported format: %1$d</string>
+    <string name="add_book_failed">Copy failed: %1$d</string>
+    <string name="add_book_no_picker">No file picker on this device</string>
 </resources>

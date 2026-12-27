@@ -158,7 +158,7 @@
     <string name="permission_needed_body">La aplicación solo lee los archivos EPUB y CBZ/CBR de la carpeta que elijas.</string>
     <string name="permission_grant">Permitir acceso</string>
     <string name="library_empty_title">No hay libros en la biblioteca</string>
-    <string name="library_empty_body">Se buscan EPUB y CBZ/CBR en: %1$s. Cambia la carpeta en Ajustes › Gestión de la biblioteca y pulsa Sincronizar.</string>
+    <string name="library_empty_body">No hay EPUB ni CBZ/CBR en esta carpeta. Elige la carpeta donde guardas tus libros; las subcarpetas no se incluyen.</string>
     <string name="summary_appearance">Fondo, fuente, interlineado, márgenes</string>
     <string name="summary_library_value">Carpeta: %1$s</string>
     <string name="summary_status_bar">Reloj, batería, título, porcentaje</string>
@@ -226,4 +226,15 @@
     <string name="setting_nightly">Avisos de versiones nightly</string>
     <string name="nightly_warning">Recibe también un aviso de las versiones de desarrollo, publicadas con cada cambio. Pueden tener errores. Se descargan e instalan a mano. Si lo desactivas, te quedas en la versión instalada hasta la próxima estable.</string>
     <string name="nightly_enable">Activar</string>
+    <string name="folder_choose">Elegir carpeta</string>
+    <plurals name="folder_row_books">
+        <item quantity="one">%d libro</item>
+        <item quantity="other">%d libros</item>
+    </plurals>
+    <string name="add_book">Añadir libro</string>
+    <string name="add_book_done">Libros añadidos: %1$d</string>
+    <string name="add_book_exists">Ya estaban: %1$d</string>
+    <string name="add_book_unsupported">Formato no admitido: %1$d</string>
+    <string name="add_book_failed">Copia fallida: %1$d</string>
+    <string name="add_book_no_picker">No hay selector de archivos en el dispositivo</string>
 </resources>

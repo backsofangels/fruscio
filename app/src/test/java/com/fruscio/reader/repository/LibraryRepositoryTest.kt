@@ -71,7 +71,9 @@ class LibraryRepositoryTest {
             val bookDao: BookDao = mock()
             val row = EbookEntity(title = "t", author = "Autore Sconosciuto", filePath = "/b.cbz", lastModified = 1L, format = "CBZ")
             whenever(bookDao.getAllBooksFlow()).thenReturn(flowOf(listOf(row)))
-            val repo = LibraryRepository(bookDao, mock(), mock(), mock())
+            val config: LibraryConfig = mock()
+            whenever(config.rootPathFlow).thenReturn(kotlinx.coroutines.flow.MutableStateFlow("/"))
+            val repo = LibraryRepository(bookDao, mock(), mock(), config)
 
             assertNull(repo.allBooks.first().single().author)
         }

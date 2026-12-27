@@ -158,7 +158,7 @@
     <string name="permission_needed_body">L\'application lit uniquement les fichiers EPUB et CBZ/CBR du dossier que vous choisissez.</string>
     <string name="permission_grant">Autoriser l\'accès</string>
     <string name="library_empty_title">Aucun livre dans la bibliothèque</string>
-    <string name="library_empty_body">Recherche des EPUB et CBZ/CBR dans : %1$s. Changez de dossier dans Paramètres › Gestion de la bibliothèque, puis touchez Synchroniser.</string>
+    <string name="library_empty_body">Aucun EPUB ni CBZ/CBR dans ce dossier. Choisissez le dossier où vous rangez vos livres ; les sous-dossiers ne sont pas inclus.</string>
     <string name="summary_appearance">Fond, police, interligne, marges</string>
     <string name="summary_library_value">Dossier : %1$s</string>
     <string name="summary_status_bar">Horloge, batterie, titre, pourcentage</string>
@@ -226,4 +226,15 @@
     <string name="setting_nightly">Notifications des versions nightly</string>
     <string name="nightly_warning">Recevez aussi une notification pour les versions de développement, publiées à chaque modification. Elles peuvent contenir des erreurs. Le téléchargement et l\’installation sont manuels. Après désactivation, vous gardez la version installée jusqu\’à la prochaine version stable.</string>
     <string name="nightly_enable">Activer</string>
+    <string name="folder_choose">Choisir un dossier</string>
+    <plurals name="folder_row_books">
+        <item quantity="one">%d livre</item>
+        <item quantity="other">%d livres</item>
+    </plurals>
+    <string name="add_book">Ajouter un livre</string>
+    <string name="add_book_done">Livres ajoutés : %1$d</string>
+    <string name="add_book_exists">Déjà présents : %1$d</string>
+    <string name="add_book_unsupported">Format non pris en charge : %1$d</string>
+    <string name="add_book_failed">Échec de la copie : %1$d</string>
+    <string name="add_book_no_picker">Aucun sélecteur de fichiers sur l\'appareil</string>
 </resources>

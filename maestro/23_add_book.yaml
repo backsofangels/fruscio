@@ -1,0 +1,8 @@
+# Add book: the button of the Library opens the system file picker; leaving it changes nothing.
+appId: com.fruscio.reader
+---
+- launchApp
+- tapOn: "Libreria"
+- tapOn: "Aggiungi libro"
+- back
+- assertVisible: "Ordina.*"

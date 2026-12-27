@@ -20,6 +20,7 @@ class LibraryViewModelTest {
         val scanner: LibraryScanner = mock()
         val coverManager: CoverManager = mock()
         val libraryConfig: LibraryConfig = mock()
+        whenever(libraryConfig.rootPathFlow).thenReturn(MutableStateFlow("/"))
         val repo = LibraryRepository(bookDao, scanner, coverManager, libraryConfig)
         val vm = LibraryViewModel(repo)
 
@@ -37,6 +38,7 @@ class LibraryViewModelTest {
         val scanner: LibraryScanner = mock()
         val coverManager: CoverManager = mock()
         val libraryConfig: LibraryConfig = mock()
+        whenever(libraryConfig.rootPathFlow).thenReturn(MutableStateFlow("/"))
         val repo = LibraryRepository(bookDao, scanner, coverManager, libraryConfig)
         val vm = LibraryViewModel(repo)
 

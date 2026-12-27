@@ -171,20 +171,28 @@ class LibraryViewModel(
         }
     }
 
+    // A scan asked for while one runs (books just added, folder changed) runs after it.
+    private var scanAgain = false
+
     fun scanBooks() {
         Log.d(_tag, "Scanning books")
 
         if (_isScanning.value) {
             Log.d(_tag, "Already scanning")
+            scanAgain = true
             return
         }
 
+        // Set here, not inside the coroutine: two calls in a row must not both start.
+        _isScanning.value = true
         viewModelScope.launch {
-            _isScanning.value = true
-
             try {
-                repository.syncLibrary()
-                _syncResult.value = SyncResult.Done(repository.allBooks.first().size)
+                do {
+                    scanAgain = false
+                    repository.syncLibrary()
+                    // Inside the loop: it suspends, and a scan asked meanwhile must still run.
+                    _syncResult.value = SyncResult.Done(repository.allBooks.first().size)
+                } while (scanAgain)
                 Log.d(_tag, "Library synced successfully")
             } catch (e: Exception) {
                 Log.e(_tag, "Error syncing library", e)

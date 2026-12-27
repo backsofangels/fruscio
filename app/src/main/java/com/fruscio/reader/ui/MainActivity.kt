@@ -57,6 +57,8 @@ import com.fruscio.reader.ui.components.common.BottomBar
 import com.fruscio.reader.ui.screens.HomeScreen
 import androidx.core.net.toUri
 import com.fruscio.reader.library.FontCatalog
+import com.fruscio.reader.library.ImportResult
+import com.fruscio.reader.library.importBook
 import com.fruscio.reader.library.LibraryConfig
 import com.fruscio.reader.library.LibraryFilterTab
 import com.fruscio.reader.ui.AppColors
@@ -77,7 +79,7 @@ class MainActivity: AppCompatActivity() {
     private val storagePermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
-        viewModel.onPermissionResult(isGranted)
+        onStorageChecked(isGranted)
     }
 
     // Below Android 11 the app only holds read access until a file has to be deleted.
@@ -133,7 +135,8 @@ class MainActivity: AppCompatActivity() {
         super.onCreate(savedInstanceState)
         hideSystemUI()
         // Before setContent: the first composition already knows the permission, so the library shows without a second pass.
-        checkAndRequestPermissions()
+        // Only a check: the request starts from the button, after the screen has said why.
+        onStorageChecked(hasStoragePermission())
 
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -185,7 +188,10 @@ class MainActivity: AppCompatActivity() {
                         withUndo(msg, change) { viewModel.restoreProgress(book) }
                     }
                     val authorMsg = stringResource(R.string.book_author_changed)
+                    // The folder picker opened from the empty library, over the current tab.
+                    var pickingFolder by remember { mutableStateOf(false) }
                     val selectTab = { tab: ScreenSelectionTab ->
+                        pickingFolder = false
                         snackbar.currentSnackbarData?.dismiss()
                         viewModel.selectScreenTab(tab)
                     }
@@ -201,13 +207,22 @@ class MainActivity: AppCompatActivity() {
                         bottomBar = { BottomBar(uiState.screenSelectionTab, selectTab) }
                     ) { padding ->
                         Box(modifier = Modifier.padding(padding)) {
-                            when (uiState.screenSelectionTab) {
+                            if (pickingFolder) {
+                                androidx.activity.compose.BackHandler { pickingFolder = false }
+                                com.fruscio.reader.ui.screens.settings.FolderPickerMenu(
+                                    title = stringResource(R.string.setting_library_folder),
+                                    startPath = libraryConfig.rootPath,
+                                    onBack = { pickingFolder = false },
+                                    onPick = { libraryConfig.rootPath = it; viewModel.scanBooks(); pickingFolder = false }
+                                )
+                            } else when (uiState.screenSelectionTab) {
                                 ScreenSelectionTab.Home -> HomeScreen(
                                     uiState,
                                     onOpenBook = { openBook(it) },
                                     onSyncClick = { viewModel.scanBooks() },
-                                    rootPath = libraryConfig.rootPath,
-                                    onGrantPermission = { checkAndRequestPermissions() },
+                                    onGrantPermission = { requestStoragePermission() },
+                                    onChooseFolder = { pickingFolder = true },
+                                    onAddBook = { addBooks() },
                                     onOpenLibrary = { libraryStatus = it; viewModel.selectScreenTab(ScreenSelectionTab.MyBooks) }
                                 )
                                 ScreenSelectionTab.MyBooks -> {
@@ -223,10 +238,11 @@ class MainActivity: AppCompatActivity() {
                                             onSortClick = { viewModel.cycleSort() },
                                             onQueryChange = { viewModel.onQueryChange(it) },
                                             status = status,
-                                            onStatusChange = { libraryStatus = it }
+                                            onStatusChange = { libraryStatus = it },
+                                            onAddClick = { addBooks() }
                                         )
                                         if (!uiState.hasPermission || (uiState.books.isEmpty() && uiState.query.isBlank())) {
-                                            com.fruscio.reader.ui.components.common.LibraryEmptyState(uiState.hasPermission, libraryConfig.rootPath) { checkAndRequestPermissions() }
+                                            com.fruscio.reader.ui.components.common.LibraryEmptyState(uiState.hasPermission, uiState.isScanning, { requestStoragePermission() }, { pickingFolder = true }, { addBooks() })
                                         } else if (shown.isEmpty() && uiState.query.isBlank()) {
                                             androidx.compose.material3.Text(
                                                 stringResource(R.string.filter_empty),
@@ -255,36 +271,83 @@ class MainActivity: AppCompatActivity() {
         }
     }
 
-    private fun checkAndRequestPermissions() {
-        val isGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            // Android 11+ logic
-            Environment.isExternalStorageManager()
-        } else {
-            // Android 10 and below logic
-            checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) ==
-                    PackageManager.PERMISSION_GRANTED
-        }
+    private val pickBooksLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments()
+    ) { uris -> if (uris.isNotEmpty()) importBooks(uris) }
 
+    private val addPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) pickBooks() else Toast.makeText(this, R.string.permission_needed_title, Toast.LENGTH_LONG).show()
+    }
+
+    // Below Android 11 the copy needs write access, asked before choosing the files.
+    private fun addBooks() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R &&
+            checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+        ) addPermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        else pickBooks()
+    }
+
+    private fun pickBooks() {
+        try {
+            // Any type: many providers give CBZ and CBR no usable MIME type. The extension decides.
+            pickBooksLauncher.launch(arrayOf("*/*"))
+        } catch (e: android.content.ActivityNotFoundException) {
+            Toast.makeText(this, R.string.add_book_no_picker, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun importBooks(uris: List<android.net.Uri>) {
+        val folder = (application as FruscioApp).libraryConfig.getRootDirectory()
+        lifecycleScope.launch {
+            val results = withContext(Dispatchers.IO) {
+                uris.map { uri ->
+                    val name = runCatching {
+                        contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+                    }.getOrNull()
+                    importBook(folder, name) { contentResolver.openInputStream(uri) }
+                }
+            }
+            val counts = results.groupingBy { it }.eachCount()
+            val message = listOf(
+                ImportResult.ADDED to R.string.add_book_done,
+                ImportResult.EXISTS to R.string.add_book_exists,
+                ImportResult.UNSUPPORTED to R.string.add_book_unsupported,
+                ImportResult.FAILED to R.string.add_book_failed
+            ).mapNotNull { (result, text) -> counts[result]?.let { getString(text, it) } }.joinToString(" · ")
+            Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
+            if (ImportResult.ADDED in counts) viewModel.scanBooks()
+        }
+    }
+
+    private fun hasStoragePermission() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        Environment.isExternalStorageManager()
+    } else {
+        checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun onStorageChecked(isGranted: Boolean) {
         viewModel.onPermissionResult(isGranted)
         autoScan(isGranted)
+    }
 
-        if (!isGranted) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                // Send user to the system settings page for your app
-                try {
-                    val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
-                        data = "package:${packageName}".toUri()
-                    }
-                    // Use a new launcher for result (see step 2)
-                    manageStorageLauncher.launch(intent)
-                } catch (e: Exception) {
-                    val intent = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
-                    manageStorageLauncher.launch(intent)
+    private fun requestStoragePermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            // Send user to the system settings page for your app
+            try {
+                val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
+                    data = "package:${packageName}".toUri()
                 }
-            } else {
-                // Traditional popup
-                storagePermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
+                manageStorageLauncher.launch(intent)
+            } catch (e: Exception) {
+                val intent = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
+                manageStorageLauncher.launch(intent)
             }
+        } else {
+            // Traditional popup
+            storagePermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
         }
     }
 
@@ -292,13 +355,7 @@ class MainActivity: AppCompatActivity() {
         ActivityResultContracts.StartActivityForResult()
     ) { _ ->
         // When user returns from settings, re-run the check
-        val isGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            Environment.isExternalStorageManager()
-        } else {
-            checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
-        }
-        viewModel.onPermissionResult(isGranted)
-        autoScan(isGranted)
+        onStorageChecked(hasStoragePermission())
     }
 
     private fun autoScan(granted: Boolean) {

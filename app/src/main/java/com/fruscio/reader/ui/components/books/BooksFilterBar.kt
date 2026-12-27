@@ -45,7 +45,8 @@ fun BooksFilterBar(
     onSortClick: () -> Unit,
     onQueryChange: (String) -> Unit,
     status: StatusFilter = StatusFilter.ALL,
-    onStatusChange: (StatusFilter) -> Unit = {}
+    onStatusChange: (StatusFilter) -> Unit = {},
+    onAddClick: () -> Unit = {}
 ) {
     val colors = LocalAppColors.current
     var searching by remember { mutableStateOf(uiState.query.isNotEmpty()) }
@@ -67,6 +68,12 @@ fun BooksFilterBar(
                 BooksScreenFilterTabItem(stringResource(id = R.string.tab_series), filter == LibraryFilterTab.SERIES, onClick = { onFilterChange(LibraryFilterTab.SERIES) })
             }
             Spacer(modifier = Modifier.weight(1f))
+            if (uiState.hasPermission) Box(
+                Modifier.size(dimensionResource(id = R.dimen.touch_target_min)).clickable(onClick = onAddClick),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(painter = painterResource(id = R.drawable.ic_add), contentDescription = stringResource(id = R.string.add_book), tint = colors.onBg, modifier = Modifier.size(24.dp))
+            }
             Box(
                 Modifier.size(dimensionResource(id = R.dimen.touch_target_min)).clickable {
                     searching = !searching

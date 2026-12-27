@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -43,10 +44,10 @@ fun FolderPickerMenu(title: String, startPath: String, onBack: () -> Unit, onPic
     val colors = LocalAppColors.current
     var dir by remember { mutableStateOf(File(startPath).takeIf { it.isDirectory } ?: File("/")) }
     // One pass: sub-folders to walk into, and how many epub/cbz/cbr the scanner would find directly in this folder.
+    // Each sub-folder carries its own count, so the one with the books shows without opening them all.
     val (folders, bookCount) = remember(dir) {
-        val all = dir.listFiles()?.toList() ?: emptyList()
-        all.filter { it.isDirectory && !it.isHidden }.sortedBy { it.name.lowercase() } to
-            all.count { it.isFile && it.extension.lowercase() in setOf("epub", "cbz", "cbr") }
+        dir.listFiles().orEmpty().filter { it.isDirectory && !it.isHidden }.sortedBy { it.name.lowercase() }
+            .map { it to countBooks(it) } to countBooks(dir)
     }
     val parent = dir.parentFile?.takeIf { it.canRead() }
     val pad = dimensionResource(id = R.dimen.spacing_16)
@@ -74,7 +75,7 @@ fun FolderPickerMenu(title: String, startPath: String, onBack: () -> Unit, onPic
         HorizontalDivider(color = colors.divider)
         LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
             if (parent != null) item { FolderRow(stringResource(id = R.string.folder_up), up = true) { dir = parent } }
-            items(folders, key = { it.absolutePath }) { f -> FolderRow(f.name) { dir = f } }
+            items(folders, key = { it.first.absolutePath }) { (f, count) -> FolderRow(f.name, books = count) { dir = f } }
             if (folders.isEmpty()) item {
                 Text(text = stringResource(id = R.string.folder_empty), color = colors.onBgMuted, modifier = Modifier.padding(pad))
             }
@@ -97,8 +98,10 @@ fun FolderPickerMenu(title: String, startPath: String, onBack: () -> Unit, onPic
     }
 }
 
+private fun countBooks(dir: File) = dir.listFiles().orEmpty().count { it.extension.lowercase() in setOf("epub", "cbz", "cbr") && it.isFile }
+
 @Composable
-private fun FolderRow(label: String, up: Boolean = false, onClick: () -> Unit) {
+private fun FolderRow(label: String, up: Boolean = false, books: Int = 0, onClick: () -> Unit) {
     val colors = LocalAppColors.current
     Row(
         modifier = Modifier
@@ -110,6 +113,12 @@ private fun FolderRow(label: String, up: Boolean = false, onClick: () -> Unit) {
     ) {
         if (up) Text("‹", color = colors.onBgMuted, fontSize = 20.sp, modifier = Modifier.padding(end = dimensionResource(id = R.dimen.spacing_sm)))
         Text(text = label, style = MaterialTheme.typography.bodyLarge, color = if (up) colors.onBgMuted else colors.onBg, modifier = Modifier.weight(1f))
+        if (books > 0) Text(
+            pluralStringResource(R.plurals.folder_row_books, books, books),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onBgMuted,
+            modifier = Modifier.padding(end = dimensionResource(id = R.dimen.spacing_sm))
+        )
         if (!up) Text("›", color = colors.onBgMuted, fontSize = 20.sp)
     }
     HorizontalDivider(modifier = Modifier.padding(horizontal = dimensionResource(id = R.dimen.spacing_16)), thickness = dimensionResource(id = R.dimen.divider_thin), color = colors.divider)

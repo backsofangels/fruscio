@@ -13,6 +13,7 @@ import com.fruscio.reader.library.LibraryScanner
 import com.fruscio.reader.parser.BookParser
 import com.fruscio.reader.parser.ParserStrategy
 import com.fruscio.reader.parser.RawMetadata
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -135,6 +136,40 @@ class LibraryRepositorySyncTest {
         val after = rows()
         assertEquals(1, after.size)
         assertEquals("{\"page\":1}", after.single().lastLocationJson)
+    }
+
+    @Test
+    fun switchFolderAndBack_keepsPosition_andShowsOnlyCurrentFolder() = runBlocking {
+        val other = File(tmp, "other").apply { mkdirs() }
+        val root = MutableStateFlow(tmp.absolutePath)
+        val libraryConfig: LibraryConfig = mock()
+        whenever(libraryConfig.getRootDirectory()).thenAnswer { File(root.value) }
+        whenever(libraryConfig.rootPathFlow).thenReturn(root)
+        val parser = BookParser(mapOf(EbookFormat.EPUB to object : ParserStrategy {
+            override suspend fun parse(file: File) = RawMetadata("t", "a", null)
+        }))
+        val repo = LibraryRepository(db.bookDao(), LibraryScanner(parser), mock(), libraryConfig)
+        repo.syncLibrary()
+        db.bookDao().updateReadingProgress(rows().single().id, "{\"page\":3}", 0.5)
+
+        root.value = other.absolutePath
+        repo.syncLibrary()
+        assertTrue(repo.allBooks.first().isEmpty())
+
+        root.value = tmp.absolutePath
+        repo.syncLibrary()
+        assertEquals("{\"page\":3}", repo.allBooks.first().single().lastLocationJson)
+    }
+
+    @Test
+    fun sync_keepsRowOfAnUnreachableFolder() = runBlocking {
+        val away = File(tmp, "no-card/away.epub").absolutePath
+        db.bookDao().insertBook(EbookEntity(title = "away", author = null, filePath = away,
+            lastModified = 0, format = "EPUB", progression = 0.4))
+
+        repo().syncLibrary()
+
+        assertEquals(0.4, rows().single { it.filePath == away }.progression, 0.0)
     }
 
     @Test
