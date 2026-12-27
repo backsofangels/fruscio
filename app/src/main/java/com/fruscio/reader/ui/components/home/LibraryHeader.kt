@@ -33,10 +33,9 @@ fun LibraryHeader(isScanning: Boolean, hasPermission: Boolean, syncFailed: Boole
         ) {
             Text(stringResource(R.string.tab_library), style = MaterialTheme.typography.headlineSmall, color = colors.onBg, modifier = Modifier.weight(1f))
             if (hasPermission) {
-                val rotation by rememberInfiniteTransition(label = "sync").animateFloat(0f, 360f, infiniteRepeatable(tween(1500, easing = LinearEasing)), label = "rotation")
                 HeaderIcon(
                     R.drawable.ic_sync_icon, stringResource(if (isScanning) R.string.button_sync_busy else R.string.button_sync),
-                    Modifier.rotate(if (isScanning) rotation else 0f), enabled = !isScanning, onClick = onSyncClick
+                    if (isScanning) spinning() else Modifier, enabled = !isScanning, onClick = onSyncClick
                 )
             }
             HeaderIcon(R.drawable.ic_settings_icon, stringResource(R.string.tab_settings), onClick = onSettingsClick)
@@ -47,6 +46,13 @@ fun LibraryHeader(isScanning: Boolean, hasPermission: Boolean, syncFailed: Boole
             modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.spacing_lg))
         )
     }
+}
+
+// Only while scanning: an infinite transition wakes the main thread every frame, even when nobody reads it.
+@Composable
+private fun spinning(): Modifier {
+    val rotation by rememberInfiniteTransition(label = "sync").animateFloat(0f, 360f, infiniteRepeatable(tween(1500, easing = LinearEasing)), label = "rotation")
+    return Modifier.rotate(rotation)
 }
 
 @Composable
