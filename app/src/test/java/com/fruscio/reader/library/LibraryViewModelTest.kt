@@ -52,5 +52,9 @@ class LibraryViewModelTest {
         val state = withTimeout(5000) { vm.uiState.first { it.query == "Book 1" && it.reading.size == 2 } }
         assertEquals(listOf(4L, 1L), state.reading.map { it.id })
         assertEquals(ScreenSelectionTab.Library, state.screenSelectionTab)
+        // Finished books go last, whatever the order.
+        vm.onQueryChange("")
+        val all = withTimeout(5000) { vm.uiState.first { it.query == "" && it.books.size == 4 } }
+        assertEquals(listOf(4L, 2L, 1L, 3L), all.books.map { it.id })
     }
 }

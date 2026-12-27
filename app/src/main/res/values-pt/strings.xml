@@ -181,6 +181,7 @@
     <string name="filter_unread">Não iniciados</string>
     <string name="filter_finished">Concluídos</string>
     <string name="filter_empty">Nenhum livro nesta categoria</string>
+    <string name="finished_label">Lido</string>
     <string name="just_started">Recém-iniciado</string>
     <string name="font_preview_sample">Uma noite destas, vindo da cidade para o Engenho Novo, encontrei no trem um rapaz aqui do bairro.</string>
     <string name="setting_help">Guia rápido</string>

@@ -7,6 +7,7 @@ import com.fruscio.reader.repository.LibraryRepository
 import com.fruscio.reader.ui.states.LibraryUiState
 import com.fruscio.reader.ui.states.SyncResult
 import com.fruscio.reader.data.EbookEntity
+import com.fruscio.reader.data.isFinished
 import com.fruscio.reader.ui.ScreenSelectionTab
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +59,7 @@ class LibraryViewModel(
                 LibrarySort.RECENT -> found.sortedByDescending { it.id }
                 LibrarySort.TITLE -> found.sortedBy { it.title.lowercase() }
                 LibrarySort.AUTHOR -> found.sortedWith(compareBy({ it.author?.lowercase() ?: UNKNOWN_LAST }, { it.title.lowercase() }))
-            }
+            }.sortedBy { it.isFinished } // Stable: finished books go last, in the chosen order.
             LibraryFilterTab.AUTHORS -> found.sortedBy { it.author ?: UNKNOWN_LAST }
             LibraryFilterTab.SERIES -> found.filter { it.series != null }.sortedWith(compareBy({ it.series!!.lowercase() }, { it.title.lowercase() }))
         }
@@ -91,7 +92,7 @@ class LibraryViewModel(
     }.combine(combine(repository.allBooks, _hasPermission) { books, permission ->
         // From all the books: search and tabs must not change what is being read.
         if (!permission) emptyList()
-        else books.filter { it.progression > 0.0 && it.progression < 0.99 }.sortedByDescending { it.lastReadAt }
+        else books.filter { it.progression > 0.0 && !it.isFinished }.sortedByDescending { it.lastReadAt }
     }) { state, reading ->
         state.copy(reading = reading)
     }.stateIn(

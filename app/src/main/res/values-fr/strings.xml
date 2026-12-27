@@ -180,6 +180,7 @@
     <string name="filter_unread">À commencer</string>
     <string name="filter_finished">Terminés</string>
     <string name="filter_empty">Aucun livre dans cette catégorie</string>
+    <string name="finished_label">Lu</string>
     <string name="just_started">Tout juste commencé</string>
     <string name="font_preview_sample">Longtemps, je me suis couché de bonne heure.</string>
     <string name="setting_help">Guide rapide</string>

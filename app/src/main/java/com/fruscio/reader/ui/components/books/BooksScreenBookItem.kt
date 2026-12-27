@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.fruscio.reader.R
 import com.fruscio.reader.data.EbookEntity
+import com.fruscio.reader.data.isFinished
 import com.fruscio.reader.ui.LocalAppColors
 import com.fruscio.reader.ui.TitleFont
 import com.fruscio.reader.ui.components.common.BookCover
@@ -91,10 +92,14 @@ private fun Subtitle(text: String) = Text(
     maxLines = 1, overflow = TextOverflow.Ellipsis
 )
 
-/** Only for a started book. A huge one can round to 0%: show it as under 1%, not as untouched. */
+/** Only for a started book; a finished one just says so. A huge one can round to 0%: show it as under 1%, not as untouched. */
 @Composable
 private fun Progress(book: EbookEntity, modifier: Modifier) {
     if (book.progression <= 0.0) return
+    if (book.isFinished) {
+        Text(stringResource(R.string.finished_label), style = MaterialTheme.typography.bodySmall, color = LocalAppColors.current.onBgMuted, modifier = modifier)
+        return
+    }
     val pct = (book.progression.coerceIn(0.0, 1.0) * 100).roundToInt()
     Column(modifier) {
         ProgressLine(maxOf(pct / 100f, 0.03f), Modifier.fillMaxWidth().height(dimensionResource(R.dimen.progress_thin)))

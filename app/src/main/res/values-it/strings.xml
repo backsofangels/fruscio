@@ -180,6 +180,7 @@
     <string name="filter_unread">Da iniziare</string>
     <string name="filter_finished">Finiti</string>
     <string name="filter_empty">Nessun libro in questa categoria</string>
+    <string name="finished_label">Letto</string>
     <string name="just_started">Appena iniziato</string>
     <string name="font_preview_sample">Nel mezzo del cammin di nostra vita mi ritrovai per una selva oscura.</string>
     <string name="setting_help">Guida rapida</string>

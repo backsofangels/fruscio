@@ -33,6 +33,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.fruscio.reader.R
+import com.fruscio.reader.data.isFinished
 import com.fruscio.reader.library.LibraryFilterTab
 import com.fruscio.reader.ui.LocalAppColors
 import com.fruscio.reader.ui.states.LibraryUiState
@@ -143,8 +144,8 @@ enum class StatusFilter(val labelRes: Int) {
 
     fun matches(book: com.fruscio.reader.data.EbookEntity): Boolean = when (this) {
         ALL -> true
-        READING -> book.progression > 0.0 && book.progression < 0.99
+        READING -> book.progression > 0.0 && !book.isFinished
         UNREAD -> book.progression <= 0.0
-        FINISHED -> book.progression >= 0.99
+        FINISHED -> book.isFinished
     }
 }

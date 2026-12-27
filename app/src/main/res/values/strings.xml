@@ -195,6 +195,7 @@
     <string name="filter_unread">Not started</string>
     <string name="filter_finished">Finished</string>
     <string name="filter_empty">No books in this category</string>
+    <string name="finished_label">Read</string>
     <string name="just_started">Just started</string>
     <string name="font_preview_sample">It was the best of times, it was the worst of times, it was the age of wisdom.</string>
     <string name="setting_help">Quick guide</string>

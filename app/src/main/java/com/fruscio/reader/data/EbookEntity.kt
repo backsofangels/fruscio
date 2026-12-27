@@ -19,3 +19,6 @@ data class EbookEntity(
     val lastReadAt: Long = 0L,
     val series: String? = null
 )
+
+/** Read to the end: the last page rarely lands on exactly 1.0. */
+val EbookEntity.isFinished get() = progression >= 0.99

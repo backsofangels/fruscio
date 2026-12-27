@@ -180,6 +180,7 @@
     <string name="filter_unread">Nicht begonnen</string>
     <string name="filter_finished">Beendet</string>
     <string name="filter_empty">Keine Bücher in dieser Kategorie</string>
+    <string name="finished_label">Gelesen</string>
     <string name="just_started">Gerade begonnen</string>
     <string name="font_preview_sample">Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte.</string>
     <string name="setting_help">Kurzanleitung</string>
