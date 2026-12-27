@@ -20,7 +20,7 @@ appId: com.fruscio.reader
 - assertVisible: "Aparência e tipografia"
 # the choice is kept across a restart
 - launchApp
-- assertVisible: "Início"
+- assertVisible: "Biblioteca"
 - tapOn: "Configurações"
 - tapOn: "Idioma"
 - tapOn: "Italiano"

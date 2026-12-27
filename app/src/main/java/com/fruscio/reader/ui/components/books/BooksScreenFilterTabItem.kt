@@ -13,7 +13,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.Role
 import com.fruscio.reader.R
 import com.fruscio.reader.ui.LocalAppColors
-import com.fruscio.reader.ui.components.common.underline
 
 @Composable
 fun BooksScreenFilterTabItem(label: String, active: Boolean, onClick: () -> Unit) {

@@ -66,7 +66,7 @@ app/src/main/java/com/fruscio/reader/
   reader/                    ReaderListSheet (index, bookmarks), NativeReaderActivity (default reader, hosts the engine), ReaderHost (contract with the settings sheet), ReaderStatusBar,
                              ComicReaderActivity (CBZ/CBR, same layout and bookmarks), BookmarkStore/Bookmark, ReaderSettingsBottomSheet
   ui/                        MainActivity (Compose shell, permissions, openBook), AppColors, Navigation,
-                             screens/ (HomeScreen, settings/*), components/ (books, common, home, fontsettings),
+                             screens/ (settings/*), components/ (books, common, home: library header and recent books, fontsettings),
                              states/LibraryUiState
 app/src/main/res/            layout/activity_reader.xml, reader_settings_popup.xml,
                              reader_status_bar.xml; values/ (colors, dimens, strings, themes, attrs); font/literata_regular.ttf
@@ -174,8 +174,9 @@ The same page, text, divider and progress colors are written in three places: `u
 ## 7. UI conventions
 
 - Look: clean and calm, no shadows or animation, no all-caps headers, no 1dp boxes around controls. Titles use Literata (`ui/TitleFont.kt`), the rest follows `font_choice`. Covers go through `components/common/BookCover` (radius `radius_cover`), progress through `ProgressLine`.
-- Home: the book read last sits on a field coloured from its cover (`ui/CoverColor.kt`: main hue, darkened until white text has 7:1; petrol for grey, black or missing covers; cached per cover path, computed off the main thread).
-- Library: the Libri tab is a grid, Autori and Serie are lists; the status filter is a menu; book actions open in a bottom sheet. Navigation is text tabs with an underline. All activities are locked to portrait.
+- One main screen, the library (`ScreenSelectionTab`: Library, Settings; no bottom bar). Fixed header with title, sync and settings; settings go back with the arrow or system Back.
+- Recent books (`components/home`, `LibraryUiState.reading`, unfiltered) are the first item of the Libri grid: the one read last on a card coloured from its cover (`ui/CoverColor.kt`: main hue, darkened until white text has 7:1; petrol for grey, black or missing covers; cached per cover path, computed off the main thread), the others in a row. Hidden with a search or a status filter.
+- Library: the Libri tab is a grid, Autori and Serie are lists; the status filter is a menu; book actions open in a bottom sheet. Tabs are text with an underline. All activities are locked to portrait.
 - Settings: Aspetto, Barra di stato and Navigazione start with a preview (`SettingsPreviews.kt`; `TapZonePreview` must match `PageLogic.tapZone`).
 - App shell (home, library, settings) is Compose-only.
 - The reader screen is XML (`activity_reader.xml`) plus a `ComposeView` for settings overlays (`TextSettingsOverlay`, `ReaderSettingsBottomSheet`).

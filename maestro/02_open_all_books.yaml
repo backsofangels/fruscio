@@ -2,7 +2,6 @@ appId: com.fruscio.reader
 tags: [smoke]
 ---
 - launchApp
-- tapOn: "Libreria"
 - tapOn: "Tutti i romanzi.*"
 - assertVisible:
     id: immersive_footer_text

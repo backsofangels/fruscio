@@ -21,7 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.fruscio.reader.R
 import com.fruscio.reader.ui.LocalAppColors
 
-/** Home and Library with nothing to show: without file access it asks for it, otherwise for the folder of the books. */
+/** The library with nothing to show: without file access it asks for it, otherwise for the folder of the books. */
 @Composable
 fun LibraryEmptyState(hasPermission: Boolean, isScanning: Boolean, onGrantPermission: () -> Unit, onChooseFolder: () -> Unit, onAddBook: () -> Unit) {
     // While a scan runs the books may still be coming: do not say there are none.

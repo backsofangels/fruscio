@@ -66,16 +66,17 @@ sealed class SettingsNavigation {
 }
 
 @Composable
-fun SettingsScreen(libraryConfig: LibraryConfig, onLibraryFolderChanged: () -> Unit = {}, onExportDatabase: () -> Unit = {}, onWipeLibrary: () -> Unit = {}) {
+fun SettingsScreen(libraryConfig: LibraryConfig, onLibraryFolderChanged: () -> Unit = {}, onExportDatabase: () -> Unit = {}, onWipeLibrary: () -> Unit = {}, onExit: () -> Unit = {}) {
     var currentNav by remember { mutableStateOf<SettingsNavigation>(SettingsNavigation.Main) }
 
     val colors = LocalAppColors.current
 
-    // The system Back goes up one level; on the main list it is left to the app.
-    BackHandler(enabled = currentNav !is SettingsNavigation.Main) {
+    // The system Back goes up one level, and from the main list to the library.
+    BackHandler {
         currentNav = when (val nav = currentNav) {
             is SettingsNavigation.SubMenu -> nav.parentCategoryRes?.let { SettingsNavigation.Category(it) } ?: SettingsNavigation.Main
-            else -> SettingsNavigation.Main
+            is SettingsNavigation.Category -> SettingsNavigation.Main
+            SettingsNavigation.Main -> { onExit(); SettingsNavigation.Main }
         }
     }
 
@@ -84,7 +85,7 @@ fun SettingsScreen(libraryConfig: LibraryConfig, onLibraryFolderChanged: () -> U
             is SettingsNavigation.Main -> {
                 SettingsMainList(onOpenCategory = { categoryRes ->
                     currentNav = SettingsNavigation.Category(categoryRes)
-                }, contentColor = colors.onBg, config = libraryConfig)
+                }, onExit = onExit, contentColor = colors.onBg, config = libraryConfig)
             }
 
             is SettingsNavigation.Category -> {
@@ -354,7 +355,7 @@ private fun categorySummary(category: Int, config: LibraryConfig): String? = whe
 }
 
 @Composable
-private fun SettingsMainList(onOpenCategory: (Int) -> Unit, contentColor: Color, config: LibraryConfig) {
+private fun SettingsMainList(onOpenCategory: (Int) -> Unit, onExit: () -> Unit, contentColor: Color, config: LibraryConfig) {
     val groupedSettings = settingsList.groupBy { it.categoryRes }.entries.toList()
     val context = LocalContext.current
     val hasLauncher = remember { Releases.hasLauncher(context) }
@@ -366,9 +367,12 @@ private fun SettingsMainList(onOpenCategory: (Int) -> Unit, contentColor: Color,
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = dimensionResource(id = R.dimen.spacing_lg), vertical = dimensionResource(id = R.dimen.spacing_16)),
+                    .padding(horizontal = dimensionResource(id = R.dimen.spacing_lg), vertical = dimensionResource(id = R.dimen.spacing_sm)),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                IconButton(onClick = onExit) {
+                    Icon(painter = painterResource(id = R.drawable.ic_arrow_back), contentDescription = stringResource(id = R.string.cd_back), tint = contentColor)
+                }
                 Text(text = stringResource(id = R.string.settings_title), style = MaterialTheme.typography.headlineSmall, color = contentColor)
             }
         }

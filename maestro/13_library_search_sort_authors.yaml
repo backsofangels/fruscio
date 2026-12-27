@@ -2,7 +2,6 @@
 appId: com.fruscio.reader
 ---
 - launchApp
-- tapOn: "Libreria"
 - assertVisible: "Ordina: Più recenti"
 - tapOn: "Ordina: Più recenti"
 - assertVisible: "Ordina: Titolo"

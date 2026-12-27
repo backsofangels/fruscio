@@ -37,7 +37,6 @@
     <string name="category_maintenance">Wartung</string>
     <string name="tab_books">Bücher</string>
     <string name="tab_authors">Autoren</string>
-    <string name="tab_home">Start</string>
     <string name="tab_library">Bibliothek</string>
     <string name="tab_settings">Einstellungen</string>
     <!-- Font size options -->
@@ -165,7 +164,6 @@
     <string name="summary_navigation">Tippen, Lautstärketasten, Menüzone</string>
     <string name="summary_library">Ordner, Suche, Datenbankexport</string>
     <string name="summary_about">Version, Quellcode, Lizenzen</string>
-    <string name="home_to_start">Nicht begonnen</string>
     <string name="book_undo">Rückgängig</string>
     <string name="book_marked_finished">Als gelesen markiert</string>
     <string name="book_progress_reset">Fortschritt zurückgesetzt</string>
@@ -184,19 +182,17 @@
     <string name="filter_empty">Keine Bücher in dieser Kategorie</string>
     <string name="just_started">Gerade begonnen</string>
     <string name="font_preview_sample">Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte.</string>
-    <string name="home_finished">Beendet</string>
     <string name="setting_help">Kurzanleitung</string>
     <string name="help_menu_title">Menü öffnen</string>
     <string name="help_menu_body">Tippe auf die Seitenmitte. Dort findest du Inhalt, Lesezeichen und die Leiste, um dich im Buch zu bewegen.</string>
     <string name="help_pages_title">Umblättern</string>
     <string name="help_pages_body">Tippe auf die rechte oder linke Seite, oder nutze die Lautstärketasten, wenn du sie aktiviert hast.</string>
     <string name="help_library_title">Bücher hinzufügen</string>
-    <string name="help_library_body">Kopiere EPUB- oder CBZ/CBR-Dateien in den Ordner, der unter Einstellungen, Bibliotheksverwaltung gewählt ist, und tippe auf der Startseite auf das Synchronisieren-Symbol.</string>
+    <string name="help_library_body">Kopiere EPUB- oder CBZ/CBR-Dateien in den Ordner, der unter Einstellungen, Bibliotheksverwaltung gewählt ist, und tippe oben in der Bibliothek auf das Synchronisieren-Symbol.</string>
     <string name="help_actions_title">Als gelesen markieren oder neu beginnen</string>
     <string name="help_actions_body">Tippe in der Bibliothek auf die drei Punkte neben einem Buch: Du kannst es als gelesen markieren oder den Fortschritt zurücksetzen. Rückgängig macht es wieder ungeschehen.</string>
     <string name="help_settings_title">Aussehen ändern</string>
     <string name="help_settings_body">Schrift, Ränder und Hintergrund findest du unter Einstellungen, Darstellung und Typografie. Sie gelten für alle Bücher.</string>
-    <string name="home_stats">%1$d begonnen · %2$d beendet</string>
     <string name="tab_series">Reihen</string>
     <string name="book_fix_author">Vorname vor Nachname</string>
     <string name="book_author_changed">Autorenname geändert</string>

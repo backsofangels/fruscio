@@ -2,7 +2,6 @@ appId: com.fruscio.reader
 tags: [smoke]
 ---
 - launchApp
-- tapOn: "Libreria"
 - assertVisible: "Ordina: Più recenti"
 - tapOn: "Ordina.*"
 - assertVisible: "Ordina: Titolo"

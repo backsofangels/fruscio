@@ -11,5 +11,5 @@ appId: com.fruscio.reader
 - assertVisible: "I testi completi.*"
 - back
 - back
-- tapOn: "Libreria"
+- back
 - assertVisible: "Frankenstein.*"

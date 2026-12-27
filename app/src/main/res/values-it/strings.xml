@@ -37,7 +37,6 @@
     <string name="category_maintenance">Manutenzione</string>
     <string name="tab_books">Libri</string>
     <string name="tab_authors">Autori</string>
-    <string name="tab_home">Home</string>
     <string name="tab_library">Libreria</string>
     <string name="tab_settings">Impostazioni</string>
     <!-- Font size options -->
@@ -165,7 +164,6 @@
     <string name="summary_navigation">Tocchi, tasti volume, zona del menu</string>
     <string name="summary_library">Cartella, scansione, esporta database</string>
     <string name="summary_about">Versione, codice sorgente, licenze</string>
-    <string name="home_to_start">Da iniziare</string>
     <string name="book_undo">Annulla</string>
     <string name="book_marked_finished">Segnato come letto</string>
     <string name="book_progress_reset">Avanzamento azzerato</string>
@@ -184,19 +182,17 @@
     <string name="filter_empty">Nessun libro in questa categoria</string>
     <string name="just_started">Appena iniziato</string>
     <string name="font_preview_sample">Nel mezzo del cammin di nostra vita mi ritrovai per una selva oscura.</string>
-    <string name="home_finished">Finiti</string>
     <string name="setting_help">Guida rapida</string>
     <string name="help_menu_title">Aprire il menu</string>
     <string name="help_menu_body">Tocca il centro della pagina. Da lì trovi indice, segnalibri e la barra per spostarti nel libro.</string>
     <string name="help_pages_title">Girare pagina</string>
     <string name="help_pages_body">Tocca il lato destro o sinistro della pagina, oppure usa i tasti del volume se li hai attivati.</string>
     <string name="help_library_title">Aggiungere libri</string>
-    <string name="help_library_body">Copia i file EPUB o CBZ/CBR nella cartella scelta in Impostazioni, Gestione libreria, poi tocca l\'icona di sincronizzazione nella Home.</string>
+    <string name="help_library_body">Copia i file EPUB o CBZ/CBR nella cartella scelta in Impostazioni, Gestione libreria, poi tocca l\'icona di sincronizzazione in alto nella libreria.</string>
     <string name="help_actions_title">Libro letto o da rileggere</string>
     <string name="help_actions_body">In Libreria tocca i tre puntini accanto al libro: puoi segnarlo come letto o azzerare l\'avanzamento. Con Annulla torni indietro.</string>
     <string name="help_settings_title">Cambiare l\'aspetto</string>
     <string name="help_settings_body">Carattere, margini e sfondo sono in Impostazioni, Aspetto e tipografia. Valgono per tutti i libri.</string>
-    <string name="home_stats">%1$d in corso · %2$d finiti</string>
     <string name="tab_series">Serie</string>
     <string name="book_fix_author">Nome prima del cognome</string>
     <string name="book_author_changed">Nome autore cambiato</string>

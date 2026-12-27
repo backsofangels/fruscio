@@ -1,4 +1,4 @@
-# Home offers one book to continue (the one read last) and the Library shows real progress.
+# The library offers one book to continue on top (the one read last) and shows real progress.
 appId: com.fruscio.reader
 ---
 - runFlow:
@@ -7,8 +7,6 @@ appId: com.fruscio.reader
       TITLE: "Frankenstein.*"
 - runFlow: lib/jump.yaml
 - back
-- tapOn:
-    point: "17%,94%"
 - assertVisible: "Frankenstein.*"
 - assertVisible: "Continua"
 - tapOn: "Continua"

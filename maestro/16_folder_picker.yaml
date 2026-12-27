@@ -12,5 +12,6 @@ appId: com.fruscio.reader
 - tapOn: "Books"
 - assertVisible: "Libri in questa cartella: [1-9]\\d*"
 - tapOn: "Usa questa cartella"
-- tapOn: "Libreria"
+- back
+- back
 - assertVisible: "Ordina.*"
