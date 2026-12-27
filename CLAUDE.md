@@ -175,7 +175,7 @@ The same page, text, divider and progress colors are written in three places: `u
 
 - Look: clean and calm, no shadows or animation, no all-caps headers, no 1dp boxes around controls. Titles use Literata (`ui/TitleFont.kt`), the rest follows `font_choice`. Covers go through `components/common/BookCover` (radius `radius_cover`), progress through `ProgressLine`.
 - One main screen, the library (`ScreenSelectionTab`: Library, Settings; no bottom bar). Fixed header with title, sync and settings; settings go back with the arrow or system Back.
-- Recent books (`components/home`, `LibraryUiState.reading`, unfiltered) are the first item of the Libri grid: the one read last on a card coloured from its cover (`ui/CoverColor.kt`: main hue, darkened until white text has 7:1; petrol for grey, black or missing covers; cached per cover path, computed off the main thread), the others in a row. Hidden with a search or a status filter.
+- Recent books (`components/home`, `LibraryUiState.reading`, unfiltered) are the first item of the Libri grid: the one read last on a card coloured from its cover (`ui/CoverColor.kt`: main hue, darkened until white text has 7:1; petrol for grey, black or missing covers; cached per cover path, computed off the main thread), the others in a row. A book shown there is not repeated in the grid. Hidden with a search or a status filter.
 - Library: the Libri tab is a grid, Autori and Serie are lists; the status filter is a menu; book actions open in a bottom sheet. Tabs are text with an underline. All activities are locked to portrait.
 - Settings: Aspetto, Barra di stato and Navigazione start with a preview (`SettingsPreviews.kt`; `TapZonePreview` must match `PageLogic.tapZone`).
 - App shell (home, library, settings) is Compose-only.

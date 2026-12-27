@@ -138,6 +138,8 @@ fun BooksScreenLibraryList(
 
     if (state.booksFilterTab != LibraryFilterTab.AUTHORS && state.booksFilterTab != LibraryFilterTab.SERIES) {
         val margin = dimensionResource(id = com.fruscio.reader.R.dimen.spacing_lg)
+        // A book shown on top is not listed again below.
+        val shownOnTop = if (showReading) state.reading.mapTo(HashSet()) { it.id } else emptySet()
         LazyVerticalGrid(
             columns = GridCells.Adaptive(dimensionResource(id = com.fruscio.reader.R.dimen.grid_cell)),
             modifier = Modifier.fillMaxSize().background(LocalAppColors.current.bg),
@@ -149,7 +151,7 @@ fun BooksScreenLibraryList(
             item(key = "reading", span = { GridItemSpan(maxLineSpan) }) {
                 if (showReading) RecentBooks(state.reading, onOpenBook) { actionBook = it }
             }
-            items(state.books, key = { it.id }) { book ->
+            items(state.books.filterNot { it.id in shownOnTop }, key = { it.id }) { book ->
                 BooksScreenBookCell(book = book, onClick = { onOpenBook(book) }, onLongClick = { actionBook = book })
             }
             item(key = "count", span = { GridItemSpan(maxLineSpan) }) { count(Modifier.padding(bottom = margin)) }
