@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.fruscio.reader.ui.LocalAppColors
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -54,8 +53,8 @@ fun BatteryStatus() {
         val displayText = if (batteryPercent >= 0) "$batteryPercent%" else "--%"
         Text(
             text = displayText,
-            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-            color = colors.onBg,
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onBgMuted,
             modifier = Modifier.padding(end = 4.dp)
         )
 
@@ -63,7 +62,7 @@ fun BatteryStatus() {
             modifier = Modifier
                 .width(18.dp)
                 .height(10.dp)
-                .border(BorderStroke(1.dp, colors.onBg.copy(alpha = 0.6f)), shape = RoundedCornerShape(2.dp))
+                .border(BorderStroke(1.dp, colors.onBgMuted), shape = RoundedCornerShape(2.dp))
                 .padding(1.dp)
         ) {
             val fraction = if (batteryPercent >= 0) (batteryPercent.coerceIn(0,100) / 100f) else 0f
@@ -71,7 +70,7 @@ fun BatteryStatus() {
                 modifier = Modifier
                     .fillMaxWidth(fraction)
                     .fillMaxHeight()
-                    .background(colors.onBg)
+                    .background(colors.onBgMuted)
             )
         }
     }

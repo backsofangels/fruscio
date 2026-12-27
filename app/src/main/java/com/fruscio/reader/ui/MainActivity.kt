@@ -194,10 +194,13 @@ class MainActivity: AppCompatActivity() {
                         snackbar.currentSnackbarData?.dismiss()
                         viewModel.selectScreenTab(tab)
                     }
+                    val hasLauncher = remember { com.fruscio.reader.update.Releases.hasLauncher(this@MainActivity) }
                     Scaffold(
                         modifier = Modifier
                             .fillMaxSize()
                             .systemBarsPadding(),
+                        // With the launcher the system bar is hidden: our own says the time and the battery.
+                        topBar = { if (hasLauncher) com.fruscio.reader.ui.components.common.CustomStatusBar(libraryConfig.statusClock, libraryConfig.statusBattery) },
                         snackbarHost = {
                             androidx.compose.material3.SnackbarHost(snackbar) {
                                 androidx.compose.material3.Snackbar(it, containerColor = appColors.onBg, contentColor = appColors.bg, actionColor = appColors.bg, actionContentColor = appColors.bg)
