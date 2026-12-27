@@ -57,7 +57,7 @@ Three Gradle modules:
   * `parser`: metadata and table-of-contents extraction.
   * `repository`: syncs the file system with the database.
   * `reader`: the reader activities, bookmarks and the settings sheet.
-  * `ui`: Compose screens for Home, Library and Settings.
+  * `ui`: Compose screens for the library and the settings.
 * `:fruscio-reading-engine` is the native EPUB renderer. See its [README](fruscio-reading-engine/README.md).
 * `:fruscio-comic-engine` shows CBZ and CBR pages.
 

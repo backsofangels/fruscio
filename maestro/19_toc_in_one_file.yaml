@@ -5,7 +5,6 @@ tags: [fixtures]
 ---
 - launchApp
 - tapOn: "Sincronizza"
-- tapOn: "Libreria"
 - extendedWaitUntil:
     visible: "AAA Prova indice"
     timeout: 60000

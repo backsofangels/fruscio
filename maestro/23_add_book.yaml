@@ -2,7 +2,6 @@
 appId: com.fruscio.reader
 ---
 - launchApp
-- tapOn: "Libreria"
 - tapOn: "Aggiungi libro"
 - back
 - assertVisible: "Ordina.*"

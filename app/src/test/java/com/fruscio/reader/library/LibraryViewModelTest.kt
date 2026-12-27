@@ -2,6 +2,9 @@ package com.fruscio.reader.library
 
 import org.junit.Assert.*
 import org.junit.Test
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.mockito.kotlin.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.fruscio.reader.data.EbookEntity
@@ -32,17 +35,22 @@ class LibraryViewModelTest {
     }
 
     @Test
-    fun selectScreenTab_setsMyBooks_resetsFilter() {
+    fun reading_ignoresSearch_andPutsTheLastReadFirst() = runBlocking {
+        fun book(id: Long, progression: Double, lastReadAt: Long) = EbookEntity(
+            id = id, title = "Book $id", author = null, filePath = "/$id.epub", lastLocationJson = null,
+            format = "EPUB", coverPath = null, progression = progression, lastReadAt = lastReadAt, lastModified = 0
+        )
         val bookDao: BookDao = mock()
-        whenever(bookDao.getAllBooksFlow()).thenReturn(MutableStateFlow(emptyList()))
-        val scanner: LibraryScanner = mock()
-        val coverManager: CoverManager = mock()
+        whenever(bookDao.getAllBooksFlow()).thenReturn(MutableStateFlow(listOf(book(1, 0.2, 10), book(2, 0.0, 0), book(3, 1.0, 30), book(4, 0.5, 20))))
         val libraryConfig: LibraryConfig = mock()
         whenever(libraryConfig.rootPathFlow).thenReturn(MutableStateFlow("/"))
-        val repo = LibraryRepository(bookDao, scanner, coverManager, libraryConfig)
-        val vm = LibraryViewModel(repo)
+        whenever(libraryConfig.rootPath).thenReturn("/")
+        val vm = LibraryViewModel(LibraryRepository(bookDao, mock(), mock(), libraryConfig))
+        vm.onPermissionResult(true)
+        vm.onQueryChange("Book 1")
 
-        vm.selectScreenTab(ScreenSelectionTab.MyBooks)
-        assertEquals(ScreenSelectionTab.MyBooks, vm.getScreenSelectionTabForTests())
+        val state = withTimeout(5000) { vm.uiState.first { it.query == "Book 1" && it.reading.size == 2 } }
+        assertEquals(listOf(4L, 1L), state.reading.map { it.id })
+        assertEquals(ScreenSelectionTab.Library, state.screenSelectionTab)
     }
 }

@@ -12,9 +12,11 @@ sealed interface SyncResult {
 
 data class LibraryUiState (
     val books: List<EbookEntity> = emptyList(),
+    /** Started and not finished, the one read last first, whatever the filters. */
+    val reading: List<EbookEntity> = emptyList(),
     val isScanning: Boolean = false,
     val hasPermission: Boolean = false,
-    val screenSelectionTab: ScreenSelectionTab = ScreenSelectionTab.Home,
+    val screenSelectionTab: ScreenSelectionTab = ScreenSelectionTab.Library,
     val booksFilterTab: LibraryFilterTab = LibraryFilterTab.ALL,
     val expandedAuthors: Set<String> = emptySet(),
     val sort: LibrarySort = LibrarySort.RECENT,

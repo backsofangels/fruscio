@@ -2,7 +2,9 @@
 appId: com.fruscio.reader
 ---
 - launchApp
-- tapOn: "Libreria"
+# The recent books sit above the grid: the title may be below the fold.
+- scrollUntilVisible:
+    element: ${TITLE}
 - tapOn: ${TITLE}
 - assertVisible:
     id: immersive_footer_text

@@ -37,7 +37,6 @@
     <string name="category_maintenance">Maintenance</string>
     <string name="tab_books">Livres</string>
     <string name="tab_authors">Auteurs</string>
-    <string name="tab_home">Accueil</string>
     <string name="tab_library">Bibliothèque</string>
     <string name="tab_settings">Paramètres</string>
     <!-- Font size options -->
@@ -165,7 +164,6 @@
     <string name="summary_navigation">Zones tactiles, touches de volume, zone du menu</string>
     <string name="summary_library">Dossier, analyse, export de la base</string>
     <string name="summary_about">Version, code source, licences</string>
-    <string name="home_to_start">À commencer</string>
     <string name="book_undo">Annuler</string>
     <string name="book_marked_finished">Marqué comme lu</string>
     <string name="book_progress_reset">Progression remise à zéro</string>
@@ -184,19 +182,17 @@
     <string name="filter_empty">Aucun livre dans cette catégorie</string>
     <string name="just_started">Tout juste commencé</string>
     <string name="font_preview_sample">Longtemps, je me suis couché de bonne heure.</string>
-    <string name="home_finished">Terminés</string>
     <string name="setting_help">Guide rapide</string>
     <string name="help_menu_title">Ouvrir le menu</string>
     <string name="help_menu_body">Touchez le centre de la page. Vous y trouvez le sommaire, les signets et la barre pour parcourir le livre.</string>
     <string name="help_pages_title">Tourner les pages</string>
     <string name="help_pages_body">Touchez le côté droit ou gauche de la page, ou utilisez les touches de volume si vous les avez activées.</string>
     <string name="help_library_title">Ajouter des livres</string>
-    <string name="help_library_body">Copiez des fichiers EPUB ou CBZ/CBR dans le dossier choisi dans Paramètres, Gestion de la bibliothèque, puis touchez l\'icône de synchronisation à l\'Accueil.</string>
+    <string name="help_library_body">Copiez des fichiers EPUB ou CBZ/CBR dans le dossier choisi dans Paramètres, Gestion de la bibliothèque, puis touchez l\'icône de synchronisation en haut de la bibliothèque.</string>
     <string name="help_actions_title">Marquer comme lu ou recommencer</string>
     <string name="help_actions_body">Dans la Bibliothèque, touchez les trois points à côté d\'un livre pour le marquer comme lu ou remettre sa progression à zéro. Annuler revient en arrière.</string>
     <string name="help_settings_title">Changer l\'apparence</string>
     <string name="help_settings_body">Police, marges et fond sont dans Paramètres, Apparence et typographie. Ils s\'appliquent à tous les livres.</string>
-    <string name="home_stats">%1$d en cours · %2$d terminés</string>
     <string name="tab_series">Séries</string>
     <string name="book_fix_author">Prénom avant le nom</string>
     <string name="book_author_changed">Nom de l\'auteur modifié</string>

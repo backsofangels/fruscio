@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -34,7 +35,6 @@ import androidx.compose.ui.res.stringResource
 import com.fruscio.reader.R
 import com.fruscio.reader.library.LibraryFilterTab
 import com.fruscio.reader.ui.LocalAppColors
-import com.fruscio.reader.ui.components.common.underline
 import com.fruscio.reader.ui.states.LibraryUiState
 
 @Composable
@@ -131,6 +131,11 @@ private fun BarAction(label: String, onClick: () -> Unit) {
     ) { Text(label, style = MaterialTheme.typography.bodyMedium, color = LocalAppColors.current.onBgMuted) }
 }
 
+
+/** A line under the content that takes no layout space, so selecting a tab moves nothing. */
+fun Modifier.underline(show: Boolean, color: androidx.compose.ui.graphics.Color) = drawBehind {
+    if (show) drawRect(color, topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 2 * density), size = androidx.compose.ui.geometry.Size(size.width, 2 * density))
+}
 
 /** Quick filter of the Library list by reading state. Not saved: it resets with the app. */
 enum class StatusFilter(val labelRes: Int) {

@@ -5,7 +5,6 @@ tags: [fixtures]
 ---
 - launchApp
 - tapOn: "Sincronizza"
-- tapOn: "Libreria"
 - extendedWaitUntil:
     visible: "ZZZ CBR prova"
     timeout: 60000

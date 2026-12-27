@@ -44,11 +44,13 @@ import com.fruscio.reader.library.LibraryFilterTab
 import com.fruscio.reader.ui.states.LibraryUiState
 import com.fruscio.reader.ui.LocalAppColors
 import com.fruscio.reader.ui.displayTitle
+import com.fruscio.reader.ui.components.home.RecentBooks
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BooksScreenLibraryList(
     state: LibraryUiState,
+    showReading: Boolean = false,
     onOpenBook: (EbookEntity) -> Unit,
     onToggleAuthor: (String) -> Unit,
     onMarkFinished: (EbookEntity) -> Unit = {},
@@ -139,10 +141,14 @@ fun BooksScreenLibraryList(
         LazyVerticalGrid(
             columns = GridCells.Adaptive(dimensionResource(id = com.fruscio.reader.R.dimen.grid_cell)),
             modifier = Modifier.fillMaxSize().background(LocalAppColors.current.bg),
-            contentPadding = PaddingValues(start = margin, end = margin, top = margin),
+            contentPadding = PaddingValues(start = margin, end = margin),
             horizontalArrangement = Arrangement.spacedBy(margin),
             verticalArrangement = Arrangement.spacedBy(margin)
         ) {
+            // Always there, even empty: a lazy grid keeps its place by key, so an item added above later would stay off screen.
+            item(key = "reading", span = { GridItemSpan(maxLineSpan) }) {
+                if (showReading) RecentBooks(state.reading, onOpenBook) { actionBook = it }
+            }
             items(state.books, key = { it.id }) { book ->
                 BooksScreenBookCell(book = book, onClick = { onOpenBook(book) }, onLongClick = { actionBook = book })
             }

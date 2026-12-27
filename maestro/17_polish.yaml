@@ -1,8 +1,7 @@
-# Settings title is not a button, categories carry a summary, Gestione libreria holds export; Authors show counts; Home offers books to start.
+# Settings title is not a button, categories carry a summary, Gestione libreria holds export; Authors show counts; the status filter works.
 appId: com.fruscio.reader
 ---
 - launchApp
-- assertVisible: "Da iniziare"
 - tapOn: "Impostazioni"
 - assertVisible: "Predefinito · \\d+%"
 - tapOn:
@@ -13,7 +12,7 @@ appId: com.fruscio.reader
 - tapOn: "Gestione libreria"
 - assertVisible: "Esporta database"
 - back
-- tapOn: "Libreria"
+- back
 - tapOn: "Autori"
 - assertVisible: "Mary Wollstonecraft Shelley"
 - tapOn: "Libri"

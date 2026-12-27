@@ -30,7 +30,8 @@ tags: [smoke]
 - tapOn: "Cartella della libreria"
 - assertVisible: "Usa questa cartella"
 - tapOn: "Usa questa cartella"
-- tapOn: "Libreria"
+- back
+- back
 - assertVisible: "Ordina.*"
 
 

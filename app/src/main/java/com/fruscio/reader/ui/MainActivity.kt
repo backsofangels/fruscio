@@ -53,8 +53,7 @@ import com.fruscio.reader.library.LibraryViewModel
 import com.fruscio.reader.library.LibraryViewModelFactory
 import com.fruscio.reader.ui.components.books.BooksFilterBar
 import com.fruscio.reader.ui.components.books.BooksScreenLibraryList
-import com.fruscio.reader.ui.components.common.BottomBar
-import com.fruscio.reader.ui.screens.HomeScreen
+import com.fruscio.reader.ui.components.home.LibraryHeader
 import androidx.core.net.toUri
 import com.fruscio.reader.library.FontCatalog
 import com.fruscio.reader.library.ImportResult
@@ -142,8 +141,8 @@ class MainActivity: AppCompatActivity() {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val libraryConfig = (application as FruscioApp).libraryConfig
 
-            // Same book as the top of Home.
-            val readingCover = remember(uiState.books) { uiState.books.filter { it.progression > 0.0 && it.progression < 0.99 }.maxByOrNull { it.lastReadAt }?.coverPath }
+            // Same book as the top of the library.
+            val readingCover = uiState.reading.firstOrNull()?.coverPath
             androidx.compose.runtime.LaunchedEffect(libraryConfig.lockCover, readingCover) { syncLockWallpaper(readingCover) }
 
             // Kept between recompositions: a new scheme, even an equal one, recomposes the whole screen.
@@ -188,7 +187,7 @@ class MainActivity: AppCompatActivity() {
                         withUndo(msg, change) { viewModel.restoreProgress(book) }
                     }
                     val authorMsg = stringResource(R.string.book_author_changed)
-                    // The folder picker opened from the empty library, over the current tab.
+                    // The folder picker opened from the empty library, over the library.
                     var pickingFolder by remember { mutableStateOf(false) }
                     val selectTab = { tab: ScreenSelectionTab ->
                         pickingFolder = false
@@ -204,7 +203,6 @@ class MainActivity: AppCompatActivity() {
                                 androidx.compose.material3.Snackbar(it, containerColor = appColors.onBg, contentColor = appColors.bg, actionColor = appColors.bg, actionContentColor = appColors.bg)
                             }
                         },
-                        bottomBar = { BottomBar(uiState.screenSelectionTab, selectTab) }
                     ) { padding ->
                         Box(modifier = Modifier.padding(padding)) {
                             if (pickingFolder) {
@@ -216,19 +214,17 @@ class MainActivity: AppCompatActivity() {
                                     onPick = { libraryConfig.rootPath = it; viewModel.scanBooks(); pickingFolder = false }
                                 )
                             } else when (uiState.screenSelectionTab) {
-                                ScreenSelectionTab.Home -> HomeScreen(
-                                    uiState,
-                                    onOpenBook = { openBook(it) },
-                                    onSyncClick = { viewModel.scanBooks() },
-                                    onGrantPermission = { requestStoragePermission() },
-                                    onChooseFolder = { pickingFolder = true },
-                                    onAddBook = { addBooks() },
-                                    onOpenLibrary = { libraryStatus = it; viewModel.selectScreenTab(ScreenSelectionTab.MyBooks) }
-                                )
-                                ScreenSelectionTab.MyBooks -> {
+                                ScreenSelectionTab.Library -> {
                                     val status = libraryStatus
                                     val shown = remember(uiState.books, status) { uiState.books.filter { status.matches(it) } }
                                     Column {
+                                        LibraryHeader(
+                                            isScanning = uiState.isScanning,
+                                            hasPermission = uiState.hasPermission,
+                                            syncFailed = uiState.syncResult == com.fruscio.reader.ui.states.SyncResult.Failed,
+                                            onSyncClick = { viewModel.scanBooks() },
+                                            onSettingsClick = { selectTab(ScreenSelectionTab.Settings) }
+                                        )
                                         BooksFilterBar(
                                             uiState = uiState,
                                             filter = uiState.booksFilterTab,
@@ -251,6 +247,8 @@ class MainActivity: AppCompatActivity() {
                                             )
                                         } else BooksScreenLibraryList(
                                             uiState.copy(books = shown),
+                                            // Recent books belong to the unfiltered library only.
+                                            showReading = status == com.fruscio.reader.ui.components.books.StatusFilter.ALL && uiState.query.isBlank(),
                                             onOpenBook = { openBook(it) },
                                             onToggleAuthor = { author ->
                                                 viewModel.toggleAuthorExpansion(author)
@@ -262,7 +260,7 @@ class MainActivity: AppCompatActivity() {
                                         )
                                     }
                                 }
-                                ScreenSelectionTab.More -> SettingsScreen(libraryConfig = libraryConfig, onLibraryFolderChanged = { viewModel.scanBooks() }, onExportDatabase = { exportDatabase() }, onWipeLibrary = { confirmWipeLibrary() })
+                                ScreenSelectionTab.Settings -> SettingsScreen(libraryConfig = libraryConfig, onExit = { selectTab(ScreenSelectionTab.Library) }, onLibraryFolderChanged = { viewModel.scanBooks() }, onExportDatabase = { exportDatabase() }, onWipeLibrary = { confirmWipeLibrary() })
                             }
                         }
                     }

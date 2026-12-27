@@ -4,7 +4,6 @@ tags: [smoke]
 ---
 - launchApp
 - tapOn: "Sincronizza"
-- tapOn: "Libreria"
 - extendedWaitUntil:
     visible: "Dune"
     timeout: 60000

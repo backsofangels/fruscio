@@ -30,7 +30,7 @@ class LibraryViewModel(
     private val _isScanning = MutableStateFlow(false)
     private val _hasPermission = MutableStateFlow(false)
     private val _booksFilterTab = MutableStateFlow(LibraryFilterTab.ALL)
-    private val _screenSelectionTab = MutableStateFlow(ScreenSelectionTab.Home)
+    private val _screenSelectionTab = MutableStateFlow(ScreenSelectionTab.Library)
     private val _error = MutableStateFlow<String?>(null)
     private val _syncResult = MutableStateFlow<SyncResult?>(null)
     private val _expandedAuthors = MutableStateFlow<Set<String>>(emptySet())
@@ -88,6 +88,12 @@ class LibraryViewModel(
         state.copy(sort = sort)
     }.combine(_query) { state, query ->
         state.copy(query = query)
+    }.combine(combine(repository.allBooks, _hasPermission) { books, permission ->
+        // From all the books: search and tabs must not change what is being read.
+        if (!permission) emptyList()
+        else books.filter { it.progression > 0.0 && it.progression < 0.99 }.sortedByDescending { it.lastReadAt }
+    }) { state, reading ->
+        state.copy(reading = reading)
     }.stateIn(
         scope = viewModelScope,
         // Use Eagerly so StateFlow starts collecting immediately in JVM unit tests
@@ -133,10 +139,6 @@ class LibraryViewModel(
         _screenSelectionTab.value = tab
         // ViewModel should not access UI resources; log the enum name instead of a string resource
         Log.d(_tag, "Switching to screen: ${tab.name}")
-
-        if (tab == ScreenSelectionTab.MyBooks) {
-            _booksFilterTab.value = LibraryFilterTab.ALL
-        }
     }
 
     fun onPermissionResult(isGranted: Boolean) {
