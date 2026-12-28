@@ -36,7 +36,7 @@ import java.io.File
 import kotlin.math.roundToInt
 
 /**
- * Reader for comics (CBZ, CBR): fruscio-comic-engine inside the layout of the text reader (menu, seek bar, footer, bookmarks).
+ * Reader for comics (CBZ, CBR): fruscio-comic-engine inside the layout of the text reader (menu, seek bar, bookmarks), full screen.
  * Positions are saved as locators in the same JSON shape as the text reader (href = the page's name in the archive),
  * so the library's progress bars and "continue reading" work unchanged.
  */
@@ -45,7 +45,6 @@ class ComicReaderActivity : AppCompatActivity(), ReaderHost {
     private val libraryConfig get() = app.libraryConfig
     private val readerConfig by lazy { ReaderConfig(this) }
     private val bookmarkStore by lazy { BookmarkStore(this) }
-    private val statusBar by lazy { ReaderStatusBar(this) }
 
     private lateinit var view: ComicView
     private var book: ComicBook? = null
@@ -69,13 +68,9 @@ class ComicReaderActivity : AppCompatActivity(), ReaderHost {
             2 -> setTheme(R.style.Theme_Fruscio_Dark)
             else -> setTheme(R.style.Theme_Fruscio)
         }
-        if (distractionFree()) WindowCompat.getInsetsController(window, window.decorView).apply {
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            hide(WindowInsetsCompat.Type.statusBars())
-        }
+        hideBars()
         setContentView(R.layout.activity_reader)
-        // No room for the status bar: it is hidden here, and a sheet that shows it for a moment would otherwise
-        // shrink the page and lay the whole chapter out again, twice.
+        // The page takes the whole window: a bar that comes back for a moment overlaps it, and the page does not resize.
         WindowCompat.setDecorFitsSystemWindows(window, false)
         @Suppress("DEPRECATION") // without this the bar's background shows as a dark strip while a sheet is open
         window.statusBarColor = android.graphics.Color.TRANSPARENT
@@ -84,14 +79,15 @@ class ComicReaderActivity : AppCompatActivity(), ReaderHost {
         if (!immersive) WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = themeMode != 2
         val systemBar = if (immersive) 0 else WindowInsetsCompat.Type.statusBars()
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout() or systemBar)
+            val bars = insets.getInsets(WindowInsetsCompat.Type.displayCutout() or systemBar)
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
 
         val container = findViewById<FrameLayout>(R.id.reader_container)
-        val margin = (48 * resources.displayMetrics.density).toInt() // room for the footer, like the text reader
-        container.setPadding(0, margin, 0, margin)
+        // Of the text reader's footer only the progress line stays, along the bottom edge, over the page.
+        findViewById<View>(R.id.immersive_footer_chapter).visibility = View.GONE
+        findViewById<View>(R.id.immersive_footer_text).visibility = View.GONE
         view = ComicView(this).apply { settings = comicSettings(); listener = comicListener }
         container.addView(view, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
 
@@ -104,10 +100,6 @@ class ComicReaderActivity : AppCompatActivity(), ReaderHost {
         findViewById<View>(R.id.btn_toc).visibility = View.GONE // a comic has no index
         findViewById<View>(R.id.btn_bookmarks).setOnClickListener { openBookmarksPanel() }
         setupSeekBar()
-        if (distractionFree()) {
-            statusBar.attach(findViewById(R.id.reader_status_bar_container))
-            statusBar.showItems(libraryConfig.statusClock, libraryConfig.statusBattery)
-        }
         applyWindowSettings()
         findViewById<TextView>(R.id.menu_book_title).text = intent.getStringExtra("BOOK_TITLE")
         findViewById<TextView>(R.id.menu_book_author).text = intent.getStringExtra("BOOK_AUTHOR")
@@ -205,12 +197,6 @@ class ComicReaderActivity : AppCompatActivity(), ReaderHost {
     private fun updateUi(total: Double, index: Int, count: Int) {
         val percent = (total * 100).roundToInt().coerceIn(0, 100)
         val pageText = getString(R.string.page_of_chapter, index + 1, count)
-        val title = findViewById<TextView>(R.id.menu_book_title).text
-        findViewById<TextView>(R.id.immersive_footer_chapter).text = if (libraryConfig.statusTitle) title else ""
-        findViewById<TextView>(R.id.immersive_footer_text).text = listOfNotNull(
-            pageText.takeIf { libraryConfig.statusPercent },
-            getString(R.string.percent_format, percent).takeIf { libraryConfig.statusPercent },
-        ).joinToString(" · ")
         findViewById<ProgressBar>(R.id.immersive_progress_bar).progress = percent
         updateMenu = {
             findViewById<TextView>(R.id.menu_page_text).text = "$pageText · ${getString(R.string.percent_format, percent)}"
@@ -301,7 +287,6 @@ class ComicReaderActivity : AppCompatActivity(), ReaderHost {
     }
 
     override fun onDestroy() {
-        statusBar.detach()
         // Off the main thread: a CBR waits for the page being extracted and deletes its files.
         book?.let { kotlin.concurrent.thread { it.close() } }
         super.onDestroy()
@@ -309,7 +294,14 @@ class ComicReaderActivity : AppCompatActivity(), ReaderHost {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && distractionFree()) WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.statusBars())
+        if (hasFocus) hideBars()
+    }
+
+    /** The navigation bar always goes (a swipe from the edge brings it back); the status bar as in the text reader. */
+    private fun hideBars() = WindowCompat.getInsetsController(window, window.decorView).run {
+        systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        hide(WindowInsetsCompat.Type.navigationBars())
+        if (distractionFree()) hide(WindowInsetsCompat.Type.statusBars())
     }
 
     private companion object {

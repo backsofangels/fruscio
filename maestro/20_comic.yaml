@@ -9,17 +9,33 @@ tags: [fixtures]
     visible: "ZZZ Fumetto prova"
     timeout: 60000
 - tapOn: "ZZZ Fumetto prova"
+# Android explains full screen the first time the navigation bar is hidden.
+- tapOn:
+    text: "GOT IT|OK"
+    optional: true
+- tapOn:
+    point: "50%,50%"
 - assertVisible:
-    id: immersive_footer_text
+    id: menu_page_text
     text: ".*pag\\. 1/4.*"
 - tapOn:
+    point: "50%,50%"
+- tapOn:
     point: "90%,50%"
+- tapOn:
+    point: "50%,50%"
 - assertVisible:
-    id: immersive_footer_text
+    id: menu_page_text
     text: ".*pag\\. 2/4.*"
+- tapOn:
+    point: "50%,50%"
 - back
 - assertVisible: "Ordina.*"
 - tapOn: "ZZZ Fumetto prova"
+- tapOn:
+    point: "50%,50%"
 - assertVisible:
-    id: immersive_footer_text
+    id: menu_page_text
     text: ".*pag\\. 2/4.*"
+- tapOn:
+    point: "50%,50%"

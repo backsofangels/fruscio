@@ -26,7 +26,7 @@ Fruscio is an e-reader for any AOSP-based tablet. It has a high-contrast interfa
 * **Reads EPUB, CBZ and CBR.** EPUB text is laid out with `StaticLayout` on a Canvas, with no WebView, so books open quickly on old tablets. The engine handles the spine, a CSS subset, anchors, internal links and footnotes. CBZ and CBR pages are drawn on a Canvas with swipe and pinch zoom.
 * **One screen.** The library keeps the books you are reading at the top; sync and settings sit in the header.
 * **Scans one folder.** The library syncs with the folder you pick and reads title, author, series, cover and table of contents. Only files directly in that folder are scanned, not subfolders. Books can also be added from the app.
-* **Stays out of the way.** Reading is full screen, with a thin progress strip. Font, size, spacing, margins, brightness, table of contents and bookmarks are one tap away.
+* **Stays out of the way.** Reading is full screen, with a thin progress strip; comics take the whole screen. Font, size, spacing, margins, brightness, table of contents and bookmarks are one tap away.
 * **Remembers.** The last position of each book and your settings are saved with Room and SharedPreferences.
 * **Three backgrounds.** White, cream and dark.
 * **Six languages.** English, Italian, Spanish, French, German and Portuguese, following the device or picked in Settings.
