@@ -59,6 +59,12 @@ class ComicView(context: Context) : View(context) {
     private var oy = 0f
     private var pendingEnd = false // going back: start at the bottom of the previous page
 
+    // Half page mode (fit width on a landscape screen): the screenfuls of the page and the one shown.
+    // [free] after a drag or a pinch: the whole page, no longer clipped to the slice.
+    private var slices = emptyList<IntRange>()
+    private var slice = 0
+    private var free = false
+
     fun open(book: ComicBook, startPage: Int) {
         this.book = book
         pageIndex = startPage.coerceIn(0, book.pages.size - 1)
@@ -83,7 +89,10 @@ class ComicView(context: Context) : View(context) {
     /** Next or previous page; a page taller than the view first scrolls. */
     fun turn(forward: Boolean) {
         val bmp = cache[pageIndex]
-        if (bmp != null && laidOut === bmp && zoom == 1f) {
+        if (bmp != null && laidOut === bmp && zoom == 1f && slices.isNotEmpty()) {
+            val next = slice + if (forward) 1 else -1
+            if (next in slices.indices) { slice = next; free = false; invalidate(); return }
+        } else if (bmp != null && laidOut === bmp && zoom == 1f) {
             val h = bmp.height * scale(bmp)
             if (h > height + 1f) {
                 val step = height * 0.9f
@@ -149,8 +158,10 @@ class ComicView(context: Context) : View(context) {
 
     // --- drawing --------------------------------------------------------------------------------
 
+    private val halfMode get() = settings.halfPage && width > height
+
     private fun scale(b: Bitmap): Float {
-        val fit = if (settings.fitWidth) width / b.width.toFloat() else min(width / b.width.toFloat(), height / b.height.toFloat())
+        val fit = if (settings.fitWidth || halfMode) width / b.width.toFloat() else min(width / b.width.toFloat(), height / b.height.toFloat())
         return fit * zoom
     }
 
@@ -170,11 +181,22 @@ class ComicView(context: Context) : View(context) {
             zoom = 1f
             ox = 0f
             oy = if (pendingEnd) -Float.MAX_VALUE else 0f
+            slices = if (halfMode && bmp.height * scale(bmp) > height + 1f) {
+                PageSlices.of(blankRows(bmp), (height / scale(bmp)).toInt())
+            } else emptyList()
+            slice = if (pendingEnd) (slices.size - 1).coerceAtLeast(0) else 0
+            free = false
             pendingEnd = false
             fix(bmp)
         }
         val s = scale(bmp)
         canvas.save()
+        if (!free) slices.getOrNull(slice)?.let {
+            val shown = (it.last + 1 - it.first) * s
+            val margin = ((height - shown) / 2).coerceAtLeast(0f)
+            canvas.clipRect(0f, margin, width.toFloat(), margin + shown)
+            oy = margin - it.first * s
+        }
         canvas.translate(ox, oy)
         canvas.scale(s, s)
         canvas.drawBitmap(bmp, 0f, 0f, paint)
@@ -182,6 +204,26 @@ class ComicView(context: Context) : View(context) {
         if (!firstDrawn) {
             firstDrawn = true
             listener?.onFirstPageDrawn()
+        }
+    }
+
+    /** Rows of one colour across the page, white or black: the gutters. */
+    private fun blankRows(b: Bitmap): BooleanArray {
+        val row = IntArray(b.width)
+        val from = b.width / 50 // skip the very edge: scans have shadows there
+        return BooleanArray(b.height) { y ->
+            b.getPixels(row, 0, b.width, 0, y, b.width, 1)
+            var min = 255
+            var max = 0
+            var x = from
+            while (x < b.width - from && max - min <= 40) {
+                val p = row[x]
+                val l = ((p shr 16 and 0xff) * 3 + (p shr 8 and 0xff) * 6 + (p and 0xff)) / 10
+                if (l < min) min = l
+                if (l > max) max = l
+                x += 3
+            }
+            max - min <= 40 && (min > 200 || max < 45)
         }
     }
 
@@ -195,6 +237,7 @@ class ComicView(context: Context) : View(context) {
             ox = d.focusX - (d.focusX - ox) * k
             oy = d.focusY - (d.focusY - oy) * k
             zoom = newZoom
+            free = true
             fix(bmp)
             invalidate()
             return true
@@ -206,6 +249,7 @@ class ComicView(context: Context) : View(context) {
 
         override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dx: Float, dy: Float): Boolean {
             val bmp = cache[pageIndex]?.takeIf { it === laidOut } ?: return false
+            free = true
             ox -= dx
             oy -= dy
             fix(bmp)
@@ -216,7 +260,8 @@ class ComicView(context: Context) : View(context) {
         override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
             if (zoom != 1f || abs(vx) < 800f || abs(vx) < abs(vy) * 1.5f) return false
             val forward = (vx < 0) != settings.rtl
-            go(pageIndex + if (forward) 1 else -1, !forward)
+            // In half page mode a swipe moves like a tap, or it would skip the rest of the page.
+            if (slices.isNotEmpty()) turn(forward) else go(pageIndex + if (forward) 1 else -1, !forward)
             return true
         }
 

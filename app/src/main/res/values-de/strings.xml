@@ -152,6 +152,7 @@
     <string name="comic_settings_title">Lesen</string>
     <string name="comic_rtl">Von rechts nach links (Manga)</string>
     <string name="comic_fit_width">An Breite anpassen</string>
+    <string name="comic_half_page">Halbe Seite</string>
     <string name="comic_page_title">Seite %1$d</string>
     <string name="page_of_chapter">S. %1$d/%2$d</string>
     <string name="permission_needed_title">Dateizugriff erforderlich</string>

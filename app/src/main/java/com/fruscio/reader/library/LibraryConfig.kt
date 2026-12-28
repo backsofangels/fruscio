@@ -49,6 +49,7 @@ class LibraryConfig(private val context: Context) {
         private const val KEY_LOCK_COVER_APPLIED = "lock_cover_applied"
         private const val KEY_COMIC_RTL = "comic_rtl"
         private const val KEY_COMIC_FIT_WIDTH = "comic_fit_width"
+        private const val KEY_COMIC_HALF_PAGE = "comic_half_page"
         // Avoid accessing Android Environment at class initialization time so JVM unit tests
         // can instantiate/mocking this class without triggering Android API calls.
         private val DEFAULT_PATH: String
@@ -284,6 +285,14 @@ class LibraryConfig(private val context: Context) {
     fun updateComicFitWidth(newValue: Boolean) {
         comicFitWidth = newValue
         prefs.edit { putBoolean(KEY_COMIC_FIT_WIDTH, newValue) }
+    }
+
+    var comicHalfPage by mutableStateOf(prefs.getBoolean(KEY_COMIC_HALF_PAGE, false))
+        private set
+
+    fun updateComicHalfPage(newValue: Boolean) {
+        comicHalfPage = newValue
+        prefs.edit { putBoolean(KEY_COMIC_HALF_PAGE, newValue) }
     }
 
     /** What the volume keys skip: 0 a page, 1 a chapter. */

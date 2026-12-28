@@ -105,6 +105,7 @@ fun ComicSheet(libraryConfig: LibraryConfig, readerConfig: ReaderConfig, changed
         Text(stringResource(R.string.comic_settings_title), style = MaterialTheme.typography.headlineSmall, color = colors.onBg)
         SwitchRow(stringResource(R.string.comic_rtl), libraryConfig.comicRtl) { libraryConfig.updateComicRtl(it); changed() }
         SwitchRow(stringResource(R.string.comic_fit_width), libraryConfig.comicFitWidth) { libraryConfig.updateComicFitWidth(it); changed() }
+        SwitchRow(stringResource(R.string.comic_half_page), libraryConfig.comicHalfPage) { libraryConfig.updateComicHalfPage(it); changed() }
         BrightnessRow(libraryConfig, changed)
         ThemeRow(libraryConfig, readerConfig, onThemeChosen)
     }

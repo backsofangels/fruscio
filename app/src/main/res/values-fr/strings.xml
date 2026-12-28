@@ -152,6 +152,7 @@
     <string name="comic_settings_title">Lecture</string>
     <string name="comic_rtl">De droite à gauche (manga)</string>
     <string name="comic_fit_width">Ajuster à la largeur</string>
+    <string name="comic_half_page">Demi-page</string>
     <string name="comic_page_title">Page %1$d</string>
     <string name="page_of_chapter">p. %1$d/%2$d</string>
     <string name="permission_needed_title">Accès aux fichiers nécessaire</string>

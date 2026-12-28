@@ -1,5 +1,6 @@
 package com.fruscio.reader.reader
 
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.util.Log
 import android.view.KeyEvent
@@ -26,6 +27,7 @@ import com.fruscio.reader.R
 import com.fruscio.reader.library.ReaderConfig
 import com.fruscio.readingengine.ReadingTheme
 import com.fruscio.readingengine.TapZone
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -69,6 +71,7 @@ class ComicReaderActivity : AppCompatActivity(), ReaderHost {
             else -> setTheme(R.style.Theme_Fruscio)
         }
         hideBars()
+        applyOrientation()
         setContentView(R.layout.activity_reader)
         // The page takes the whole window: a bar that comes back for a moment overlaps it, and the page does not resize.
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -109,6 +112,8 @@ class ComicReaderActivity : AppCompatActivity(), ReaderHost {
                 val opened = withContext(Dispatchers.IO) { ComicBook.open(path) }
                 book = opened
                 view.open(opened, lastLocation?.let { startPage(opened, it) } ?: 0)
+            } catch (e: CancellationException) {
+                throw e // the screen rotated while opening: not a failure, and finish() here would close the new activity
             } catch (t: Throwable) {
                 Log.e(TAG, "comic open failed: ${t.message}", t)
                 Toast.makeText(this@ComicReaderActivity, getString(R.string.book_open_failed), Toast.LENGTH_LONG).show()
@@ -121,10 +126,17 @@ class ComicReaderActivity : AppCompatActivity(), ReaderHost {
         background = when (themeMode) { 1 -> ReadingTheme.SEPIA.background; 2 -> ReadingTheme.DARK.background; else -> ReadingTheme.LIGHT.background },
         rtl = libraryConfig.comicRtl,
         fitWidth = libraryConfig.comicFitWidth,
+        halfPage = libraryConfig.comicHalfPage,
         invertTouches = libraryConfig.invertTouches,
         volumeKeys = libraryConfig.volumeKeys,
         tapCenter = libraryConfig.tapCenter,
     )
+
+    // Half page reads on a landscape screen: the option turns it, whatever the system rotation lock says.
+    private fun applyOrientation() {
+        requestedOrientation = if (libraryConfig.comicHalfPage) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    }
 
     private fun applyWindowSettings() {
         val b = libraryConfig.brightness
@@ -145,6 +157,7 @@ class ComicReaderActivity : AppCompatActivity(), ReaderHost {
         val mode = if (readerConfig.readingBackgroundMode >= 0f) readerConfig.readingBackgroundMode.toInt() else libraryConfig.backgroundMode.toInt()
         if (mode != themeMode) return recreate() // the bars are themed from XML attrs; the page comes back through STATE_LOCATOR
         view.settings = comicSettings()
+        applyOrientation()
         applyWindowSettings()
     }
 
